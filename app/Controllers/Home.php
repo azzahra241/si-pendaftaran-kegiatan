@@ -6,6 +6,10 @@ class Home extends BaseController
 {
     public function index(): string
     {
-        return view('welcome_message');
+        return view('beranda', [
+            'title'      => 'LariKuy - Sistem Informasi Pendaftaran Fun Run',
+            'isLoggedIn' => false,
+            'activeNav'  => 'event',
+        ]);
     }
 }
