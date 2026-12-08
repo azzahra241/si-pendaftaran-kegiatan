@@ -8,9 +8,40 @@ use App\Models\PendaftaranModel;
 
 class Pendaftaran extends BaseController
 {
+    public function riwayat()
+    {
+        $userId = $this->currentUserId();
+        if ($userId === 0) {
+            return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $pendaftaran = (new PendaftaranModel())->byUser($userId);
+
+        return view('pendaftaran/riwayat', [
+            'pendaftaran' => $pendaftaran,
+        ]);
+    }
+
+    public function tiket(int $pendaftaranId)
+    {
+        $userId = $this->currentUserId();
+        if ($userId === 0) {
+            return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $tiket = (new PendaftaranModel())->tiket($pendaftaranId, $userId);
+        if (! $tiket) {
+            return redirect()->to('/riwayat')->with('error', 'Tiket pendaftaran tidak ditemukan.');
+        }
+
+        return view('pendaftaran/tiket', [
+            'pendaftaran' => $tiket,
+        ]);
+    }
+
     public function daftar()
     {
-        $userId = (int) session()->get('user_id');
+        $userId = $this->currentUserId();
         if ($userId === 0) {
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu.');
         }
@@ -43,7 +74,7 @@ class Pendaftaran extends BaseController
         );
 
         if ($hasil['ok']) {
-            return redirect()->to('/tiket/' . $hasil['pendaftaran_id'])->with('sukses', $hasil['pesan']);
+            return redirect()->to('/tiket/' . $hasil['pendaftaran_id'])->with('success', $hasil['pesan']);
         }
 
         return redirect()->back()->withInput()->with('error', $hasil['pesan']);
@@ -51,13 +82,18 @@ class Pendaftaran extends BaseController
 
     public function batal(int $pendaftaranId)
     {
-        $userId = (int) session()->get('user_id');
+        $userId = $this->currentUserId();
         if ($userId === 0) {
             return redirect()->to('/login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
         $hasil = (new PendaftaranModel())->batal($pendaftaranId, $userId);
 
-        return redirect()->to('/riwayat')->with($hasil['ok'] ? 'sukses' : 'error', $hasil['pesan']);
+        return redirect()->to('/riwayat')->with($hasil['ok'] ? 'success' : 'error', $hasil['pesan']);
+    }
+
+    private function currentUserId(): int
+    {
+        return (int) (session()->get('id') ?? session()->get('user_id') ?? 0);
     }
 }

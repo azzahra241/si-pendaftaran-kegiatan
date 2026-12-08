@@ -4,6 +4,7 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index');
+$routes->get('event/(:num)', 'Home::detail/$1');
 
 // Auth (registrasi, login, logout)
 $routes->get('login', 'Auth::login');
@@ -14,7 +15,9 @@ $routes->get('logout', 'Auth::logout');
 
 // Pendaftaran kegiatan (wajib login)
 $routes->post('pendaftaran', 'Pendaftaran::daftar', ['filter' => 'login']);
+$routes->get('riwayat', 'Pendaftaran::riwayat', ['filter' => 'login']);
 $routes->post('pendaftaran/batal/(:num)', 'Pendaftaran::batal/$1', ['filter' => 'login']);
+$routes->get('tiket/(:num)', 'Pendaftaran::tiket/$1', ['filter' => 'login']);
 
 // Profil pengguna (wajib login)
 $routes->get('profil', 'Profil::index', ['filter' => 'login']);
