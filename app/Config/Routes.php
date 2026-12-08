@@ -29,3 +29,40 @@ $routes->group('pengguna', ['filter' => ['login', 'role:admin']], static functio
     $routes->post('update/(:num)', 'Pengguna::update/$1');
     $routes->post('hapus/(:num)', 'Pengguna::hapus/$1');
 });
+
+// Panel Admin (khusus admin)
+$routes->group('admin', ['filter' => ['login', 'role:admin'], 'namespace' => 'App\Controllers\Admin'], static function ($routes) {
+    $routes->get('/', 'Dashboard::index');
+    $routes->get('dashboard', 'Dashboard::index');
+
+    // CRUD Event
+    $routes->get('event', 'Event::index');
+    $routes->get('event/tambah', 'Event::tambah');
+    $routes->post('event/simpan', 'Event::simpan');
+    $routes->get('event/detail/(:num)', 'Event::detail/$1');
+    $routes->get('event/edit/(:num)', 'Event::edit/$1');
+    $routes->post('event/update/(:num)', 'Event::update/$1');
+    $routes->post('event/hapus/(:num)', 'Event::hapus/$1');
+
+    // CRUD Kategori Lari
+    $routes->get('event/(:num)/kategori', 'Kategori::index/$1');
+    $routes->get('event/(:num)/kategori/tambah', 'Kategori::tambah/$1');
+    $routes->post('event/(:num)/kategori/simpan', 'Kategori::simpan/$1');
+    $routes->get('kategori/edit/(:num)', 'Kategori::edit/$1');
+    $routes->post('kategori/update/(:num)', 'Kategori::update/$1');
+    $routes->post('kategori/hapus/(:num)', 'Kategori::hapus/$1');
+
+    // Daftar Peserta
+    $routes->get('peserta', 'Peserta::index');
+    $routes->get('peserta/detail/(:num)', 'Peserta::detail/$1');
+    $routes->post('peserta/batal/(:num)', 'Peserta::batal/$1');
+
+    // Check-in
+    $routes->get('checkin', 'Checkin::index');
+    $routes->post('checkin/proses', 'Checkin::proses');
+    $routes->post('checkin/batal/(:num)', 'Checkin::batal/$1');
+
+    // Laporan & Export CSV
+    $routes->get('laporan', 'Laporan::index');
+    $routes->get('laporan/export', 'Laporan::exportCsv');
+});
