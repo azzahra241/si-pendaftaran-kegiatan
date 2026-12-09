@@ -50,11 +50,11 @@
 
                     <div class="lk-kategori-list">
                         <?php foreach ($kategoriList as $kat): ?>
-                            <?php $penuh = $kat['sisa'] <= 0; ?>
+                            <?php $penuh = $kat['sisa_kuota'] <= 0; ?>
                             <div class="lk-kategori-item">
                                 <div>
                                     <div class="lk-kategori-name">
-                                        <?= esc($kat['nama']) ?> (<?= esc($kat['jarak']) ?>)
+                                        <?= esc($kat['nama']) ?> (<?= esc($kat['jarak_km']) ?> km)
                                     </div>
                                     <div class="lk-kategori-sub">
                                         Usia minimal <?= esc($kat['usia_min']) ?> tahun | Nomor BIB mulai <?= esc($kat['bib_awal']) ?>
@@ -68,7 +68,7 @@
                                     <?php if ($penuh): ?>
                                         <span class="lk-badge lk-badge-full">Kuota Penuh</span>
                                     <?php else: ?>
-                                        <span class="lk-badge lk-badge-open">Tersisa <?= esc($kat['sisa']) ?> kursi</span>
+                                        <span class="lk-badge lk-badge-open">Tersisa <?= esc($kat['sisa_kuota']) ?> kursi</span>
                                     <?php endif; ?>
                                 </div>
                             </div>
@@ -86,17 +86,17 @@
 
                 <?= view('partials/alerts') ?>
 
-                <form action="<?= site_url('pendaftaran') ?>" method="post" onsubmit="return false;">
+                <form action="<?= site_url('pendaftaran') ?>" method="post">
                     <?= csrf_field() ?>
 
                     <div class="lk-form-group">
                         <label for="kategori_id" class="lk-label">Kategori Lari</label>
                         <select id="kategori_id" name="kategori_id" class="lk-select" required>
                             <?php foreach ($kategoriList as $kat): ?>
-                                <?php $penuh = $kat['sisa'] <= 0; ?>
+                                <?php $penuh = $kat['sisa_kuota'] <= 0; ?>
                                 <option value="<?= esc($kat['id']) ?>" <?= $penuh ? 'disabled' : '' ?>>
                                     <?= esc($kat['nama']) ?>
-                                    <?= $penuh ? '(Kuota Penuh)' : '(Sisa ' . $kat['sisa'] . ' kursi, min. ' . $kat['usia_min'] . ' th)' ?>
+                                    <?= $penuh ? '(Kuota Penuh)' : '(Sisa ' . $kat['sisa_kuota'] . ' kursi, min. ' . $kat['usia_min'] . ' th)' ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>

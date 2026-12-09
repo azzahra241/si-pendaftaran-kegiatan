@@ -74,7 +74,7 @@ class Pendaftaran extends BaseController
         );
 
         if ($hasil['ok']) {
-            return redirect()->to('/tiket/' . $hasil['pendaftaran_id'])->with('success', $hasil['pesan']);
+            return redirect()->to('/tiket/' . $hasil['pendaftaran_id'])->with('sukses', $hasil['pesan']);
         }
 
         return redirect()->back()->withInput()->with('error', $hasil['pesan']);
@@ -89,7 +89,7 @@ class Pendaftaran extends BaseController
 
         $hasil = (new PendaftaranModel())->batal($pendaftaranId, $userId);
 
-        return redirect()->to('/riwayat')->with($hasil['ok'] ? 'success' : 'error', $hasil['pesan']);
+        return redirect()->to('/riwayat')->with($hasil['ok'] ? 'sukses' : 'error', $hasil['pesan']);
     }
 
     private function currentUserId(): int

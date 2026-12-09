@@ -17,7 +17,7 @@ class Home extends BaseController
     {
         $events = (new EventModel())->dibuka();
 
-        return view('home/index', [
+        return view('beranda', [
             'events' => $events,
         ]);
     }
