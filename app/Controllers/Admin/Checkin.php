@@ -268,6 +268,6 @@ class Checkin extends AdminBaseController
                 ]);
         }
 
-        return redirect()->back()->with($ok ? 'success' : 'error', $pesan);
+        return redirect()->back()->with($ok ? 'sukses' : 'error', $pesan);
     }
 }

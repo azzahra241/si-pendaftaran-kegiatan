@@ -49,6 +49,6 @@ class Profil extends BaseController
         $this->userModel->update($id, $data);
         session()->set(['nama' => $data['nama'], 'email' => $data['email']]);
 
-        return redirect()->to('/profil')->with('success', 'Profil diperbarui.');
+        return redirect()->to('/profil')->with('sukses', 'Profil diperbarui.');
     }
 }

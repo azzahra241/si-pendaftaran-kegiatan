@@ -47,7 +47,7 @@ class Auth extends BaseController
             'login' => true,
         ]);
 
-        return redirect()->to('/profil')->with('success', 'Berhasil login.');
+        return redirect()->to('/profil')->with('sukses', 'Berhasil login.');
     }
 
     public function register()
@@ -79,12 +79,12 @@ class Auth extends BaseController
             'role'     => 'user',
         ]);
 
-        return redirect()->to('/login')->with('success', 'Pendaftaran akun berhasil, silakan login.');
+        return redirect()->to('/login')->with('sukses', 'Pendaftaran akun berhasil, silakan login.');
     }
 
     public function logout()
     {
         session()->destroy();
-        return redirect()->to('/login')->with('success', 'Anda sudah logout.');
+        return redirect()->to('/login')->with('sukses', 'Anda sudah logout.');
     }
 }

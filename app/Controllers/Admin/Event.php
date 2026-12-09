@@ -115,7 +115,7 @@ class Event extends AdminBaseController
             return redirect()->back()->withInput()->with('error', 'Event gagal disimpan.');
         }
 
-        return redirect()->to('/admin/event/detail/' . $eventId)->with('success', 'Event berhasil ditambahkan.');
+        return redirect()->to('/admin/event/detail/' . $eventId)->with('sukses', 'Event berhasil ditambahkan.');
     }
 
     public function detail(int $id)
@@ -197,7 +197,7 @@ class Event extends AdminBaseController
             return redirect()->back()->withInput()->with('error', 'Event gagal diperbarui.');
         }
 
-        return redirect()->to('/admin/event/detail/' . $id)->with('success', 'Data event berhasil diperbarui.');
+        return redirect()->to('/admin/event/detail/' . $id)->with('sukses', 'Data event berhasil diperbarui.');
     }
 
     public function hapus(int $id)
@@ -209,7 +209,7 @@ class Event extends AdminBaseController
 
         $this->eventModel->delete($id);
 
-        return redirect()->to('/admin/event')->with('success', 'Event berhasil dihapus.');
+        return redirect()->to('/admin/event')->with('sukses', 'Event berhasil dihapus.');
     }
 
     private function aturanValidasi(): array
@@ -233,10 +233,8 @@ class Event extends AdminBaseController
     }
 
     /**
-     * Validasi dan normalisasi tanggal_event & batas_daftar.
-     *
-     * @return array{ok: bool, pesan?: string, tanggal_event?: string, batas_daftar?: string}
-     */
+    * @return array{ok: bool, pesan?: string, tanggal_event?: string, batas_daftar?: string}
+    */
     private function parseTanggalInput(): array
     {
         $rawEvent = trim((string) $this->request->getPost('tanggal_event'));
@@ -277,9 +275,6 @@ class Event extends AdminBaseController
         return $builder->countAllResults() > 0;
     }
 
-    /**
-     * Simpan file poster ke public/uploads/poster. Mengembalikan null jika tidak ada file, false jika gagal.
-     */
     private function simpanPoster(): string|false|null
     {
         $file = $this->request->getFile('poster');

@@ -137,7 +137,7 @@ class Peserta extends AdminBaseController
             }
 
             $db->transCommit();
-            return redirect()->back()->with('success', 'Pendaftaran peserta berhasil dibatalkan.');
+            return redirect()->back()->with('sukses', 'Pendaftaran peserta berhasil dibatalkan.');
         } catch (Throwable $e) {
             $db->transRollback();
             log_message('error', 'Admin gagal batal pendaftaran: ' . $e->getMessage());

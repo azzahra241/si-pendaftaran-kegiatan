@@ -79,7 +79,7 @@ class Kategori extends AdminBaseController
             'bib_awal' => $bibAwal,
         ]);
 
-        return redirect()->to('/admin/event/' . $eventId . '/kategori')->with('success', 'Kategori lari berhasil ditambahkan.');
+        return redirect()->to('/admin/event/' . $eventId . '/kategori')->with('sukses', 'Kategori lari berhasil ditambahkan.');
     }
 
     public function edit(int $id)
@@ -155,7 +155,7 @@ class Kategori extends AdminBaseController
             'bib_awal' => $bibAwal,
         ]);
 
-        return redirect()->to('/admin/event/' . $eventId . '/kategori')->with('success', 'Kategori lari berhasil diperbarui.');
+        return redirect()->to('/admin/event/' . $eventId . '/kategori')->with('sukses', 'Kategori lari berhasil diperbarui.');
     }
 
     public function hapus(int $id)
@@ -174,7 +174,7 @@ class Kategori extends AdminBaseController
 
         $this->kategoriModel->delete($id);
 
-        return redirect()->to('/admin/event/' . $eventId . '/kategori')->with('success', 'Kategori lari berhasil dihapus.');
+        return redirect()->to('/admin/event/' . $eventId . '/kategori')->with('sukses', 'Kategori lari berhasil dihapus.');
     }
 
     private function aturanValidasi(): array

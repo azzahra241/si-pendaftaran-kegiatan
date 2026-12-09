@@ -45,7 +45,7 @@ class Pengguna extends BaseController
             'role'     => $this->request->getPost('role'),
         ]);
 
-        return redirect()->to('/pengguna')->with('success', 'Pengguna ditambahkan.');
+        return redirect()->to('/pengguna')->with('sukses', 'Pengguna ditambahkan.');
     }
 
     public function edit($id)
@@ -92,7 +92,7 @@ class Pengguna extends BaseController
 
         $this->userModel->update($id, $data);
 
-        return redirect()->to('/pengguna')->with('success', 'Data pengguna diperbarui.');
+        return redirect()->to('/pengguna')->with('sukses', 'Data pengguna diperbarui.');
     }
 
     public function hapus($id)
@@ -102,6 +102,6 @@ class Pengguna extends BaseController
         }
 
         $this->userModel->delete($id);
-        return redirect()->to('/pengguna')->with('success', 'Pengguna dihapus.');
+        return redirect()->to('/pengguna')->with('sukses', 'Pengguna dihapus.');
     }
 }
