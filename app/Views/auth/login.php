@@ -1,70 +1,87 @@
 <?= $this->extend('layouts/main') ?>
 
+<?= $this->section('title') ?>Masuk - LariKuy<?= $this->endSection() ?>
+
 <?= $this->section('content') ?>
+<?php
+$errors = session()->getFlashdata('errors');
+$errors = is_array($errors) ? $errors : [];
+?>
 
-<main class="lk-auth-main">
-    <div class="lk-container">
-        <div class="lk-auth-card">
-            <div class="lk-auth-header">
-                <h1 class="lk-auth-title">Masuk ke LariKuy</h1>
-                <p class="lk-auth-subtitle">
-                    Gunakan akun peserta Anda untuk mendaftar event dan memantau nomor BIB.
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-5">
+                <div class="text-center mb-4">
+                    <img src="<?= base_url('img/logo-larikuy.svg') ?>" alt="" width="48" height="41" class="mb-3">
+                    <h1 class="h3 fw-bold mb-1">Masuk ke LariKuy</h1>
+                    <p class="text-body-secondary mb-0">
+                        Masuk menggunakan akun Anda untuk mendaftar event dan mengakses tiket BIB.
+                    </p>
+                </div>
+
+                <?= view('partials/alerts') ?>
+
+                <div class="card p-4">
+                    <form method="post" action="<?= site_url('login') ?>" data-lk-submit-lock="Memproses..." novalidate>
+                        <?= csrf_field() ?>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                value="<?= esc((string) old('email')) ?>"
+                                class="form-control <?= isset($errors['email']) ? 'is-invalid' : '' ?>"
+                                placeholder="nama@email.com"
+                                autocomplete="email"
+                                required
+                            >
+                            <?php if (isset($errors['email'])): ?>
+                                <div class="invalid-feedback"><?= esc((string) $errors['email']) ?></div>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label">Password</label>
+                            <div class="input-group has-validation">
+                                <input
+                                    type="password"
+                                    id="password"
+                                    name="password"
+                                    class="form-control <?= isset($errors['password']) ? 'is-invalid' : '' ?>"
+                                    placeholder="Masukkan password"
+                                    autocomplete="current-password"
+                                    minlength="6"
+                                    required
+                                >
+                                <button
+                                    type="button"
+                                    class="btn lk-pass-toggle"
+                                    data-lk-toggle-password="password"
+                                    aria-pressed="false"
+                                >
+                                    Tampilkan
+                                </button>
+                                <?php if (isset($errors['password'])): ?>
+                                    <div class="invalid-feedback"><?= esc((string) $errors['password']) ?></div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            Masuk
+                        </button>
+                    </form>
+                </div>
+
+                <p class="text-center small text-body-secondary mt-3 mb-0">
+                    Belum punya akun peserta?
+                    <a href="<?= site_url('register') ?>" class="fw-semibold text-decoration-none">Daftar akun</a>
                 </p>
-            </div>
-
-            <?= view('partials/alerts') ?>
-
-            <form action="<?= site_url('login') ?>" method="post" onsubmit="return false;">
-                <?= csrf_field() ?>
-
-                <div class="lk-form-group">
-                    <label for="email" class="lk-label">Email</label>
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        class="lk-input"
-                        placeholder="nama@mahasiswa.ac.id"
-                        value="<?= old('email') ?>"
-                        required
-                    >
-                </div>
-
-                <div class="lk-form-group">
-                    <label for="password" class="lk-label">Kata Sandi</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        class="lk-input"
-                        placeholder="Masukkan kata sandi"
-                        required
-                    >
-                </div>
-
-                <div class="lk-form-row">
-                    <label class="lk-checkbox-label">
-                        <input type="checkbox" name="ingat" value="1">
-                        <span>Ingat saya</span>
-                    </label>
-                    <a href="<?= site_url('lupa-password') ?>" class="lk-link">Lupa password?</a>
-                </div>
-
-                <button type="submit" class="lk-btn lk-btn-primary lk-btn-block lk-btn-lg">
-                    Masuk
-                </button>
-            </form>
-
-            <div class="lk-demo-note">
-                Mode pratinjau tampilan front-end: form belum terhubung ke backend/database.
-            </div>
-
-            <div class="lk-auth-footer">
-                Belum punya akun peserta?
-                <a href="<?= site_url('register') ?>" class="lk-link">Daftar Akun</a>
             </div>
         </div>
     </div>
-</main>
-
+</section>
 <?= $this->endSection() ?>

@@ -1,29 +1,54 @@
 <?php
-$isLoggedIn = $isLoggedIn ?? false;
+$isLoggedIn = (bool) (session()->get('login') ?? false);
+$userRole   = (string) (session()->get('role') ?? '');
 ?>
-<footer class="lk-footer">
-    <div class="lk-container">
-        <div class="lk-footer-top">
-            <div>
-                <p class="lk-footer-brand">LariKuy</p>
-                <p class="lk-footer-tagline">Sistem Informasi Pendaftaran Fun Run</p>
+<footer class="footer-larikuy py-4 mt-auto">
+    <div class="container">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <img src="<?= base_url('img/logo-larikuy.svg') ?>" alt="" width="28" height="24">
+                    <span class="fw-bold text-body">LariKuy</span>
+                </div>
+                <p class="small text-body-secondary mb-0">
+                    Sistem Informasi Pendaftaran Fun Run
+                </p>
             </div>
 
-            <ul class="lk-footer-links">
-                <?php if ($isLoggedIn): ?>
-                    <li><a href="<?= site_url('/') ?>">Beranda</a></li>
-                    <li><a href="<?= site_url('riwayat') ?>">Riwayat Saya</a></li>
-                    <li><a href="<?= site_url('profil') ?>">Profil Saya</a></li>
-                <?php else: ?>
-                    <li><a href="<?= site_url('/') ?>">Beranda</a></li>
-                    <li><a href="<?= site_url('login') ?>">Masuk</a></li>
-                    <li><a href="<?= site_url('register') ?>">Daftar Akun</a></li>
-                <?php endif; ?>
-            </ul>
+            <div class="col-md-6">
+                <ul class="list-inline d-flex flex-wrap gap-3 justify-content-md-end mb-0">
+                    <li class="list-inline-item m-0">
+                        <a href="<?= site_url('/') ?>" class="lk-footer-link">Beranda</a>
+                    </li>
+                    <?php if ($isLoggedIn): ?>
+                        <li class="list-inline-item m-0">
+                            <a href="<?= site_url('riwayat') ?>" class="lk-footer-link">Riwayat Saya</a>
+                        </li>
+                        <li class="list-inline-item m-0">
+                            <a href="<?= site_url('profil') ?>" class="lk-footer-link">Profil Saya</a>
+                        </li>
+                        <?php if ($userRole === 'admin'): ?>
+                            <li class="list-inline-item m-0">
+                                <a href="<?= site_url('admin/dashboard') ?>" class="lk-footer-link">Panel Admin</a>
+                            </li>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <li class="list-inline-item m-0">
+                            <a href="<?= site_url('login') ?>" class="lk-footer-link">Masuk</a>
+                        </li>
+                        <li class="list-inline-item m-0">
+                            <a href="<?= site_url('register') ?>" class="lk-footer-link">Daftar Akun</a>
+                        </li>
+                    <?php endif; ?>
+                </ul>
+            </div>
         </div>
 
-        <div class="lk-footer-bottom">
-            Komunitas Lari
+        <hr class="border-sage-soft my-3">
+
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-1 small text-body-secondary">
+            <span>Komunitas Lari (Simulasi)</span>
+            <span>Pendaftaran gratis tanpa transaksi pembayaran</span>
         </div>
     </div>
 </footer>
