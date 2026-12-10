@@ -296,6 +296,319 @@ class PendaftaranModel extends Model
         return $hasil;
     }
 
+    public function jumlahByKategori(int $kategoriId): int
+    {
+        return $this->where('kategori_id', $kategoriId)->countAllResults();
+    }
+
+    public function ringkasanStatus(?int $eventId = null, ?int $kategoriId = null): array
+    {
+        $builder = $this->db->table('pendaftaran p')
+            ->select("
+                COUNT(CASE WHEN p.status IN ('terdaftar', 'hadir') THEN 1 END) AS total_aktif,
+                COUNT(CASE WHEN p.status = 'terdaftar' THEN 1 END) AS total_terdaftar,
+                COUNT(CASE WHEN p.status = 'hadir' THEN 1 END) AS total_hadir,
+                COUNT(CASE WHEN p.status = 'dibatalkan' THEN 1 END) AS total_dibatalkan
+            ")
+            ->join('event e', 'e.id = p.event_id')
+            ->where('e.deleted_at', null);
+
+        if ($eventId !== null) {
+            $builder->where('p.event_id', $eventId);
+        }
+        if ($kategoriId !== null) {
+            $builder->where('p.kategori_id', $kategoriId);
+        }
+
+        $row = $builder->get()->getRowArray() ?? [];
+
+        return [
+            'total_aktif'      => (int) ($row['total_aktif'] ?? 0),
+            'total_terdaftar'  => (int) ($row['total_terdaftar'] ?? 0),
+            'total_hadir'      => (int) ($row['total_hadir'] ?? 0),
+            'total_dibatalkan' => (int) ($row['total_dibatalkan'] ?? 0),
+        ];
+    }
+
+    public function terbaruAdmin(int $limit = 10): array
+    {
+        return $this->db->table('pendaftaran p')
+            ->select('p.id, p.no_bib, p.status, p.waktu_daftar, p.waktu_checkin, u.nama AS peserta_nama, e.nama AS event_nama, kl.nama AS kategori_nama')
+            ->join('users u', 'u.id = p.user_id')
+            ->join('event e', 'e.id = p.event_id')
+            ->join('kategori_lari kl', 'kl.id = p.kategori_id')
+            ->where('e.deleted_at', null)
+            ->orderBy('p.waktu_daftar', 'DESC')
+            ->limit($limit)
+            ->get()
+            ->getResultArray();
+    }
+
+    public function filterAdmin(
+        ?int $eventId = null,
+        ?int $kategoriId = null,
+        ?string $status = null,
+        ?string $cari = null,
+        ?array $onlyStatuses = null,
+        bool $urutCheckin = false
+    ): array {
+        $builder = $this->db->table('pendaftaran p')
+            ->select(
+                'p.*, u.nama AS peserta_nama, u.email, u.no_hp, u.tanggal_lahir, u.jenis_kelamin, '
+                . 'e.nama AS event_nama, e.tanggal_event, kl.nama AS kategori_nama, kl.jarak_km'
+            )
+            ->join('users u', 'u.id = p.user_id')
+            ->join('event e', 'e.id = p.event_id')
+            ->join('kategori_lari kl', 'kl.id = p.kategori_id')
+            ->where('e.deleted_at', null);
+
+        if ($eventId !== null) {
+            $builder->where('p.event_id', $eventId);
+        }
+        if ($kategoriId !== null) {
+            $builder->where('p.kategori_id', $kategoriId);
+        }
+        if ($onlyStatuses !== null && $onlyStatuses !== []) {
+            $builder->whereIn('p.status', $onlyStatuses);
+        }
+        if ($status !== null && $status !== '') {
+            $builder->where('p.status', $status);
+        }
+        if ($cari !== null && $cari !== '') {
+            $builder->groupStart()
+                ->like('u.nama', $cari)
+                ->orLike('u.email', $cari)
+                ->orLike('p.no_bib', $cari)
+                ->groupEnd();
+        }
+
+        if ($urutCheckin) {
+            $builder->orderBy('p.status', 'ASC')->orderBy('p.no_bib', 'ASC');
+        } else {
+            $builder->orderBy('e.tanggal_event', 'DESC')
+                ->orderBy('kl.jarak_km', 'ASC')
+                ->orderBy('p.no_bib', 'ASC');
+        }
+
+        $rows = $builder->get()->getResultArray();
+        foreach ($rows as &$row) {
+            $row['usia'] = $this->hitungUsia($row['tanggal_lahir'] ?? null, $row['tanggal_event'] ?? null);
+        }
+        unset($row);
+
+        return $rows;
+    }
+
+    public function detailAdmin(int $id): ?array
+    {
+        $peserta = $this->db->table('pendaftaran p')
+            ->select(
+                'p.*, u.nama AS peserta_nama, u.email, u.no_hp, u.tanggal_lahir, u.jenis_kelamin, '
+                . 'e.nama AS event_nama, e.tanggal_event, e.lokasi, e.penyelenggara, '
+                . 'kl.nama AS kategori_nama, kl.jarak_km'
+            )
+            ->join('users u', 'u.id = p.user_id')
+            ->join('event e', 'e.id = p.event_id')
+            ->join('kategori_lari kl', 'kl.id = p.kategori_id')
+            ->where('p.id', $id)
+            ->where('e.deleted_at', null)
+            ->get()
+            ->getRowArray();
+
+        if (! $peserta) {
+            return null;
+        }
+
+        $peserta['usia'] = $this->hitungUsia($peserta['tanggal_lahir'] ?? null, $peserta['tanggal_event'] ?? null);
+
+        return $peserta;
+    }
+
+    public function rekapJersey(?int $eventId = null, ?int $kategoriId = null): array
+    {
+        $builder = $this->db->table('pendaftaran p')
+            ->select('p.ukuran_jersey, COUNT(*) AS jumlah')
+            ->join('event e', 'e.id = p.event_id')
+            ->where('e.deleted_at', null)
+            ->whereIn('p.status', ['terdaftar', 'hadir']);
+
+        if ($eventId !== null) {
+            $builder->where('p.event_id', $eventId);
+        }
+        if ($kategoriId !== null) {
+            $builder->where('p.kategori_id', $kategoriId);
+        }
+
+        $hasil = array_fill_keys(self::JERSEY, 0);
+        foreach ($builder->groupBy('p.ukuran_jersey')->get()->getResultArray() as $row) {
+            $ukuran = (string) ($row['ukuran_jersey'] ?? '');
+            if (array_key_exists($ukuran, $hasil)) {
+                $hasil[$ukuran] = (int) $row['jumlah'];
+            }
+        }
+
+        return $hasil;
+    }
+
+    public function batalOlehAdmin(int $pendaftaranId, ?int $adminId = null): array
+    {
+        return $this->ubahStatusAdmin(
+            $pendaftaranId,
+            0,
+            '',
+            $adminId,
+            static function (array $p): ?string {
+                if ($p['status'] === 'dibatalkan') {
+                    return 'Pendaftaran ini sudah dibatalkan sebelumnya.';
+                }
+                if ($p['status'] === 'hadir') {
+                    return 'Peserta yang sudah check-in tidak dapat dibatalkan.';
+                }
+
+                return null;
+            },
+            'dibatalkan',
+            false,
+            'Pendaftaran peserta berhasil dibatalkan.'
+        );
+    }
+
+    public function checkin(int $pendaftaranId, int $eventId, string $noBib, ?int $adminId = null): array
+    {
+        if ($pendaftaranId <= 0 && ($eventId <= 0 || $noBib === '')) {
+            return $this->gagal('Pilih peserta atau masukkan event dan nomor BIB.');
+        }
+        if ($pendaftaranId <= 0 && ! ctype_digit($noBib)) {
+            return $this->gagal('Nomor BIB harus berupa angka.');
+        }
+
+        return $this->ubahStatusAdmin(
+            $pendaftaranId,
+            $eventId,
+            $noBib,
+            $adminId,
+            static function (array $p): ?string {
+                if ($p['status'] === 'dibatalkan') {
+                    return 'Pendaftaran sudah dibatalkan sehingga tidak dapat check-in.';
+                }
+                if ($p['status'] === 'hadir') {
+                    return sprintf('Peserta %s (BIB %s) sudah melakukan check-in sebelumnya.', $p['peserta_nama'], $p['no_bib']);
+                }
+
+                return null;
+            },
+            'hadir',
+            true,
+            'Check-in berhasil: %s (BIB %s).'
+        );
+    }
+
+    public function batalCheckin(int $pendaftaranId, ?int $adminId = null): array
+    {
+        return $this->ubahStatusAdmin(
+            $pendaftaranId,
+            0,
+            '',
+            $adminId,
+            static fn (array $p): ?string => $p['status'] !== 'hadir' ? 'Peserta ini belum berstatus hadir.' : null,
+            'terdaftar',
+            false,
+            'Status check-in %s (BIB %s) dikembalikan ke terdaftar.',
+            true
+        );
+    }
+
+    /**
+     * Eksekusi perubahan status oleh admin secara atomik (FOR UPDATE + riwayat_status).
+     */
+    private function ubahStatusAdmin(
+        int $pendaftaranId,
+        int $eventId,
+        string $noBib,
+        ?int $adminId,
+        callable $validasiStatus,
+        string $statusBaru,
+        bool $isiWaktuCheckin,
+        string $pesanSukses,
+        bool $kosongkanWaktuCheckin = false
+    ): array {
+        $db = $this->db;
+        $db->transBegin();
+
+        try {
+            $sql = 'SELECT p.*, u.nama AS peserta_nama
+                      FROM pendaftaran p
+                      JOIN event e ON e.id = p.event_id
+                      JOIN users u ON u.id = p.user_id
+                     WHERE %s AND e.deleted_at IS NULL
+                       FOR UPDATE';
+
+            $p = $pendaftaranId > 0
+                ? $db->query(sprintf($sql, 'p.id = ?'), [$pendaftaranId])->getRowArray()
+                : $db->query(sprintf($sql, 'p.event_id = ? AND p.no_bib = ?'), [$eventId, (int) $noBib])->getRowArray();
+
+            if (! $p) {
+                return $this->gagal($pendaftaranId > 0 ? 'Data pendaftaran tidak ditemukan.' : 'Data pendaftaran atau nomor BIB tidak ditemukan.');
+            }
+
+            $err = $validasiStatus($p);
+            if ($err !== null) {
+                return $this->gagal($err);
+            }
+
+            $builder = $db->table('pendaftaran')
+                ->where('id', (int) $p['id'])
+                ->set('status', $statusBaru)
+                ->set('updated_at', 'NOW()', false);
+
+            if ($isiWaktuCheckin) {
+                $builder->set('waktu_checkin', 'NOW()', false);
+            } elseif ($kosongkanWaktuCheckin) {
+                $builder->set('waktu_checkin', null);
+            }
+            $builder->update();
+
+            (new RiwayatStatusModel())->insert([
+                'pendaftaran_id' => (int) $p['id'],
+                'status_lama'    => $p['status'],
+                'status_baru'    => $statusBaru,
+                'diubah_oleh'    => ($adminId !== null && $adminId > 0) ? $adminId : null,
+            ]);
+
+            if ($db->transStatus() === false) {
+                return $this->gagal('Perubahan status gagal disimpan. Silakan coba lagi.');
+            }
+
+            $db->transCommit();
+
+            return [
+                'ok'             => true,
+                'pesan'          => str_contains($pesanSukses, '%s')
+                    ? sprintf($pesanSukses, $p['peserta_nama'], $p['no_bib'])
+                    : $pesanSukses,
+                'pendaftaran_id' => (int) $p['id'],
+                'no_bib'         => (int) $p['no_bib'],
+            ];
+        } catch (Throwable $e) {
+            log_message('error', 'Gagal ubah status admin: ' . $e->getMessage());
+
+            return $this->gagal('Terjadi kesalahan sistem saat memproses perubahan status.');
+        }
+    }
+
+    private function hitungUsia(?string $tanggalLahir, ?string $tanggalEvent): ?int
+    {
+        if (empty($tanggalLahir) || empty($tanggalEvent)) {
+            return null;
+        }
+
+        try {
+            return (new DateTime($tanggalLahir))->diff(new DateTime($tanggalEvent))->y;
+        } catch (Throwable $e) {
+            return null;
+        }
+    }
+
     private function gagal(string $pesan): array
     {
         $this->db->transRollback();

@@ -61,11 +61,11 @@ class Kategori extends AdminBaseController
         $kuota   = (int) $this->request->getPost('kuota');
         $bibAwal = (int) $this->request->getPost('bib_awal');
 
-        if ($this->duplikatNamaKategori($eventId, $nama)) {
+        if ($this->kategoriModel->duplikatNama($eventId, $nama)) {
             return redirect()->back()->withInput()->with('error', 'Nama kategori sudah ada pada event ini.');
         }
 
-        $bentrok = $this->cekBentrokBib($eventId, $bibAwal, $kuota);
+        $bentrok = $this->kategoriModel->cekBentrokBib($eventId, $bibAwal, $kuota);
         if ($bentrok !== null) {
             return redirect()->back()->withInput()->with('error', $bentrok);
         }
@@ -122,7 +122,7 @@ class Kategori extends AdminBaseController
         $kuota   = (int) $this->request->getPost('kuota');
         $bibAwal = (int) $this->request->getPost('bib_awal');
 
-        if ($this->duplikatNamaKategori($eventId, $nama, $id)) {
+        if ($this->kategoriModel->duplikatNama($eventId, $nama, $id)) {
             return redirect()->back()->withInput()->with('error', 'Nama kategori sudah digunakan oleh kategori lain di event ini.');
         }
 
@@ -134,7 +134,7 @@ class Kategori extends AdminBaseController
             );
         }
 
-        $jumlahRiwayatDaftar = $this->pendaftaranModel->where('kategori_id', $id)->countAllResults();
+        $jumlahRiwayatDaftar = $this->pendaftaranModel->jumlahByKategori($id);
         if ($jumlahRiwayatDaftar > 0 && $bibAwal !== (int) $kategori['bib_awal']) {
             return redirect()->back()->withInput()->with(
                 'error',
@@ -142,7 +142,7 @@ class Kategori extends AdminBaseController
             );
         }
 
-        $bentrok = $this->cekBentrokBib($eventId, $bibAwal, $kuota, $id);
+        $bentrok = $this->kategoriModel->cekBentrokBib($eventId, $bibAwal, $kuota, $id);
         if ($bentrok !== null) {
             return redirect()->back()->withInput()->with('error', $bentrok);
         }
@@ -165,8 +165,8 @@ class Kategori extends AdminBaseController
             return redirect()->to('/admin/event')->with('error', 'Kategori tidak ditemukan.');
         }
 
-        $eventId = (int) $kategori['event_id'];
-        $terpakai = $this->pendaftaranModel->where('kategori_id', $id)->countAllResults();
+        $eventId  = (int) $kategori['event_id'];
+        $terpakai = $this->pendaftaranModel->jumlahByKategori($id);
         if ($terpakai > 0) {
             return redirect()->to('/admin/event/' . $eventId . '/kategori')
                 ->with('error', 'Kategori tidak dapat dihapus karena sudah memiliki data pendaftaran.');
@@ -186,49 +186,5 @@ class Kategori extends AdminBaseController
             'usia_min' => 'required|is_natural|less_than_equal_to[255]',
             'bib_awal' => 'required|is_natural_no_zero',
         ];
-    }
-
-    private function duplikatNamaKategori(int $eventId, string $nama, ?int $kecualiId = null): bool
-    {
-        $builder = $this->kategoriModel
-            ->where('event_id', $eventId)
-            ->where('nama', $nama);
-
-        if ($kecualiId !== null) {
-            $builder->where('id !=', $kecualiId);
-        }
-
-        return $builder->countAllResults() > 0;
-    }
-
-    /**
-     * Cegah rentang BIB [bib_awal .. bib_awal + kuota - 1] bertabrakan dengan kategori lain di event yang sama.
-     */
-    private function cekBentrokBib(int $eventId, int $bibAwal, int $kuota, ?int $kecualiId = null): ?string
-    {
-        $bibAkhir = $bibAwal + $kuota - 1;
-        $builder  = $this->kategoriModel->where('event_id', $eventId);
-
-        if ($kecualiId !== null) {
-            $builder->where('id !=', $kecualiId);
-        }
-
-        foreach ($builder->findAll() as $lain) {
-            $lainAwal  = (int) $lain['bib_awal'];
-            $lainAkhir = $lainAwal + (int) $lain['kuota'] - 1;
-
-            if ($bibAwal <= $lainAkhir && $bibAkhir >= $lainAwal) {
-                return sprintf(
-                    'Rentang BIB (%d–%d) bertabrakan dengan kategori %s (%d–%d).',
-                    $bibAwal,
-                    $bibAkhir,
-                    $lain['nama'],
-                    $lainAwal,
-                    $lainAkhir
-                );
-            }
-        }
-
-        return null;
     }
 }

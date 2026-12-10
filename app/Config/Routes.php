@@ -59,6 +59,7 @@ $routes->group('admin', ['filter' => ['login', 'role:admin'], 'namespace' => 'Ap
     $routes->get('peserta', 'Peserta::index');
     $routes->get('peserta/detail/(:num)', 'Peserta::detail/$1');
     $routes->post('peserta/batal/(:num)', 'Peserta::batal/$1');
+    $routes->post('peserta/checkin/(:num)', 'Checkin::proses/$1');
 
     // Check-in
     $routes->get('checkin', 'Checkin::index');

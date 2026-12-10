@@ -22,37 +22,8 @@ class Event extends AdminBaseController
         $status = trim((string) ($this->request->getGet('status') ?? ''));
         $cari   = trim((string) ($this->request->getGet('cari') ?? ''));
 
-        $builder = $this->db()->table('event e')
-            ->select("
-                e.*,
-                COALESCE(k.jumlah_kategori, 0) AS jumlah_kategori,
-                COALESCE(k.total_kuota, 0) AS total_kuota,
-                COUNT(CASE WHEN p.status IN ('terdaftar', 'hadir') THEN 1 END) AS total_terisi
-            ")
-            ->join(
-                '(SELECT event_id, COUNT(*) AS jumlah_kategori, SUM(kuota) AS total_kuota FROM kategori_lari GROUP BY event_id) k',
-                'k.event_id = e.id',
-                'left'
-            )
-            ->join('pendaftaran p', 'p.event_id = e.id', 'left')
-            ->where('e.deleted_at', null);
-
-        if ($status !== '' && in_array($status, self::STATUS_VALID, true)) {
-            $builder->where('e.status', $status);
-        }
-
-        if ($cari !== '') {
-            $builder->groupStart()
-                ->like('e.nama', $cari)
-                ->orLike('e.penyelenggara', $cari)
-                ->orLike('e.lokasi', $cari)
-                ->groupEnd();
-        }
-
-        $events = $builder->groupBy('e.id')
-            ->orderBy('e.tanggal_event', 'DESC')
-            ->get()
-            ->getResultArray();
+        $statusFilter = ($status !== '' && in_array($status, self::STATUS_VALID, true)) ? $status : null;
+        $events       = $this->eventModel->daftarDenganRingkasan(null, $statusFilter, $cari !== '' ? $cari : null);
 
         return view('admin/event/index', [
             'events' => $events,
@@ -89,7 +60,7 @@ class Event extends AdminBaseController
         }
 
         $nama = trim((string) $this->request->getPost('nama'));
-        if ($this->duplikatNamaTanggal($nama, $tanggal['tanggal_event'])) {
+        if ($this->eventModel->duplikatNamaTanggal($nama, $tanggal['tanggal_event'])) {
             return redirect()->back()->withInput()->with('error', 'Event dengan nama dan tanggal yang sama sudah terdaftar.');
         }
 
@@ -164,7 +135,7 @@ class Event extends AdminBaseController
         }
 
         $nama = trim((string) $this->request->getPost('nama'));
-        if ($this->duplikatNamaTanggal($nama, $tanggal['tanggal_event'], $id)) {
+        if ($this->eventModel->duplikatNamaTanggal($nama, $tanggal['tanggal_event'], $id)) {
             return redirect()->back()->withInput()->with('error', 'Event lain dengan nama dan tanggal yang sama sudah ada.');
         }
 
@@ -260,19 +231,6 @@ class Event extends AdminBaseController
             'tanggal_event' => $tanggalEventNorm,
             'batas_daftar'  => $batasDaftarNorm,
         ];
-    }
-
-    private function duplikatNamaTanggal(string $nama, string $tanggalEvent, ?int $kecualiId = null): bool
-    {
-        $builder = $this->db()->table('event')
-            ->where('nama', $nama)
-            ->where('tanggal_event', $tanggalEvent);
-
-        if ($kecualiId !== null) {
-            $builder->where('id !=', $kecualiId);
-        }
-
-        return $builder->countAllResults() > 0;
     }
 
     private function simpanPoster(): string|false|null
