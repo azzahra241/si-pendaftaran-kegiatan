@@ -6,7 +6,6 @@ use App\Models\EventModel;
 use App\Models\KategoriLariModel;
 use App\Models\PendaftaranModel;
 use App\Models\RiwayatStatusModel;
-use Throwable;
 
 class Peserta extends AdminBaseController
 {
@@ -23,18 +22,13 @@ class Peserta extends AdminBaseController
             $status = '';
         }
 
-        $eventModel       = new EventModel();
+        $events           = (new EventModel())->semuaTerbaru();
         $kategoriModel    = new KategoriLariModel();
         $pendaftaranModel = new PendaftaranModel();
 
-        $events   = $eventModel->semuaTerbaru();
-        $kategori = [];
+        $kategori = $eventId !== null ? $kategoriModel->byEvent($eventId) : [];
 
         if ($eventId !== null) {
-            $kategori = $kategoriModel->where('event_id', $eventId)
-                ->orderBy('jarak_km', 'ASC')
-                ->findAll();
-
             $peserta = $pendaftaranModel->byEvent(
                 $eventId,
                 $kategoriId,
@@ -42,7 +36,12 @@ class Peserta extends AdminBaseController
                 $cari !== '' ? $cari : null
             );
         } else {
-            $peserta = $this->semuaPeserta($status, $cari);
+            $peserta = $pendaftaranModel->filterAdmin(
+                null,
+                null,
+                $status !== '' ? $status : null,
+                $cari !== '' ? $cari : null
+            );
         }
 
         return view('admin/peserta/index', [
@@ -61,124 +60,21 @@ class Peserta extends AdminBaseController
 
     public function detail(int $id)
     {
-        $peserta = $this->db()->table('pendaftaran p')
-            ->select(
-                'p.*, u.nama AS peserta_nama, u.email, u.no_hp, u.tanggal_lahir, u.jenis_kelamin, '
-                . 'e.nama AS event_nama, e.tanggal_event, e.lokasi, e.penyelenggara, '
-                . 'kl.nama AS kategori_nama, kl.jarak_km'
-            )
-            ->join('users u', 'u.id = p.user_id')
-            ->join('event e', 'e.id = p.event_id')
-            ->join('kategori_lari kl', 'kl.id = p.kategori_id')
-            ->where('p.id', $id)
-            ->where('e.deleted_at', null)
-            ->get()
-            ->getRowArray();
-
+        $peserta = (new PendaftaranModel())->detailAdmin($id);
         if (! $peserta) {
             return redirect()->to('/admin/peserta')->with('error', 'Data pendaftaran peserta tidak ditemukan.');
         }
 
-        $peserta['usia'] = $this->hitungUsia($peserta['tanggal_lahir'] ?? null, $peserta['tanggal_event'] ?? null);
-        $riwayat         = (new RiwayatStatusModel())->byPendaftaran($id);
-
         return view('admin/peserta/detail', [
             'peserta' => $peserta,
-            'riwayat' => $riwayat,
+            'riwayat' => (new RiwayatStatusModel())->byPendaftaran($id),
         ]);
     }
 
     public function batal(int $id)
     {
-        $db = $this->db();
-        $db->transBegin();
+        $hasil = (new PendaftaranModel())->batalOlehAdmin($id, $this->currentAdminId());
 
-        try {
-            $p = $db->query(
-                'SELECT p.*
-                   FROM pendaftaran p
-                   JOIN event e ON e.id = p.event_id
-                  WHERE p.id = ? AND e.deleted_at IS NULL
-                    FOR UPDATE',
-                [$id]
-            )->getRowArray();
-
-            if (! $p) {
-                $db->transRollback();
-                return redirect()->back()->with('error', 'Data pendaftaran tidak ditemukan.');
-            }
-
-            if ($p['status'] === 'dibatalkan') {
-                $db->transRollback();
-                return redirect()->back()->with('error', 'Pendaftaran ini sudah dibatalkan sebelumnya.');
-            }
-
-            if ($p['status'] === 'hadir') {
-                $db->transRollback();
-                return redirect()->back()->with('error', 'Peserta yang sudah check-in tidak dapat dibatalkan.');
-            }
-
-            $db->table('pendaftaran')
-                ->where('id', $id)
-                ->set('status', 'dibatalkan')
-                ->set('updated_at', 'NOW()', false)
-                ->update();
-
-            (new RiwayatStatusModel())->insert([
-                'pendaftaran_id' => $id,
-                'status_lama'    => $p['status'],
-                'status_baru'    => 'dibatalkan',
-                'diubah_oleh'    => $this->currentAdminId() ?: null,
-            ]);
-
-            if ($db->transStatus() === false) {
-                $db->transRollback();
-                return redirect()->back()->with('error', 'Pembatalan pendaftaran gagal disimpan.');
-            }
-
-            $db->transCommit();
-            return redirect()->back()->with('sukses', 'Pendaftaran peserta berhasil dibatalkan.');
-        } catch (Throwable $e) {
-            $db->transRollback();
-            log_message('error', 'Admin gagal batal pendaftaran: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Terjadi kesalahan sistem saat membatalkan pendaftaran.');
-        }
-    }
-
-    private function semuaPeserta(string $status, string $cari): array
-    {
-        $builder = $this->db()->table('pendaftaran p')
-            ->select(
-                'p.*, u.nama AS peserta_nama, u.email, u.no_hp, u.tanggal_lahir, '
-                . 'kl.nama AS kategori_nama, e.nama AS event_nama, e.tanggal_event'
-            )
-            ->join('users u', 'u.id = p.user_id')
-            ->join('kategori_lari kl', 'kl.id = p.kategori_id')
-            ->join('event e', 'e.id = p.event_id')
-            ->where('e.deleted_at', null);
-
-        if ($status !== '') {
-            $builder->where('p.status', $status);
-        }
-
-        if ($cari !== '') {
-            $builder->groupStart()
-                ->like('u.nama', $cari)
-                ->orLike('u.email', $cari)
-                ->orLike('p.no_bib', $cari)
-                ->groupEnd();
-        }
-
-        $hasil = $builder->orderBy('e.tanggal_event', 'DESC')
-            ->orderBy('p.no_bib', 'ASC')
-            ->get()
-            ->getResultArray();
-
-        foreach ($hasil as &$row) {
-            $row['usia'] = $this->hitungUsia($row['tanggal_lahir'] ?? null, $row['tanggal_event'] ?? null);
-        }
-        unset($row);
-
-        return $hasil;
+        return redirect()->back()->with($hasil['ok'] ? 'sukses' : 'error', $hasil['pesan']);
     }
 }

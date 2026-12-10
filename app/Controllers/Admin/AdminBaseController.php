@@ -3,7 +3,6 @@
 namespace App\Controllers\Admin;
 
 use App\Controllers\BaseController;
-use CodeIgniter\Database\BaseConnection;
 use DateTime;
 
 abstract class AdminBaseController extends BaseController
@@ -14,27 +13,6 @@ abstract class AdminBaseController extends BaseController
     protected function currentAdminId(): int
     {
         return (int) (session()->get('id') ?? session()->get('user_id') ?? 0);
-    }
-
-    protected function db(): BaseConnection
-    {
-        return db_connect();
-    }
-
-    /**
-     * Hitung usia peserta pada tanggal event.
-     */
-    protected function hitungUsia(?string $tanggalLahir, ?string $tanggalEvent): ?int
-    {
-        if (empty($tanggalLahir) || empty($tanggalEvent)) {
-            return null;
-        }
-
-        try {
-            return (new DateTime($tanggalLahir))->diff(new DateTime($tanggalEvent))->y;
-        } catch (\Throwable $e) {
-            return null;
-        }
     }
 
     /**
