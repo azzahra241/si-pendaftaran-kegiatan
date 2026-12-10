@@ -99,6 +99,7 @@ if ($tglLahir !== '') {
                                     placeholder="Contoh: 081234567890"
                                     maxlength="20"
                                     autocomplete="tel"
+                                    required
                                 >
                                 <?php if (isset($errors['no_hp'])): ?>
                                     <div class="invalid-feedback"><?= esc((string) $errors['no_hp']) ?></div>
@@ -111,6 +112,7 @@ if ($tglLahir !== '') {
                                     id="jenis_kelamin"
                                     name="jenis_kelamin"
                                     class="form-select <?= isset($errors['jenis_kelamin']) ? 'is-invalid' : '' ?>"
+                                    required
                                 >
                                     <option value="">Pilih jenis kelamin</option>
                                     <option value="Laki-laki" <?= $genderVal === 'Laki-laki' ? 'selected' : '' ?>>Laki-laki</option>
@@ -130,6 +132,7 @@ if ($tglLahir !== '') {
                                     value="<?= esc($tglLahir) ?>"
                                     max="<?= date('Y-m-d') ?>"
                                     class="form-control <?= isset($errors['tanggal_lahir']) ? 'is-invalid' : '' ?>"
+                                    required
                                 >
                                 <?php if (isset($errors['tanggal_lahir'])): ?>
                                     <div class="invalid-feedback"><?= esc((string) $errors['tanggal_lahir']) ?></div>

@@ -16,7 +16,7 @@ class Dashboard extends AdminBaseController
 
         $totalEvent  = $eventModel->countAllResults();
         $eventDibuka = (new EventModel())->where('status', 'dibuka')->countAllResults();
-        $totalUser   = $userModel->where('role !=', 'admin')->where('aktif', 1)->countAllResults();
+        $totalUser   = $userModel->where('role', 'peserta')->where('aktif', 1)->countAllResults();
         $rekapStatus = $pendaftaranModel->ringkasanStatus();
 
         return view('admin/dashboard', [

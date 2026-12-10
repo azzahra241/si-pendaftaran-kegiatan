@@ -24,8 +24,11 @@ class Profil extends BaseController
         $id = session()->get('id');
 
         $rules = [
-            'nama'  => 'required|min_length[3]|max_length[100]',
-            'email' => "required|valid_email|is_unique[users.email,id,{$id}]",
+            'nama'          => 'required|min_length[3]|max_length[100]',
+            'email'         => "required|valid_email|is_unique[users.email,id,{$id}]",
+            'no_hp'         => 'required|max_length[20]',
+            'tanggal_lahir' => 'required|valid_date[Y-m-d]',
+            'jenis_kelamin' => 'required|in_list[Laki-laki,Perempuan]',
         ];
 
         if ($this->request->getPost('password')) {
@@ -37,13 +40,16 @@ class Profil extends BaseController
         }
 
         $data = [
-            'nama'  => $this->request->getPost('nama'),
-            'email' => $this->request->getPost('email'),
+            'nama'          => $this->request->getPost('nama'),
+            'email'         => $this->request->getPost('email'),
+            'no_hp'         => $this->request->getPost('no_hp'),
+            'tanggal_lahir' => $this->request->getPost('tanggal_lahir'),
+            'jenis_kelamin' => $this->request->getPost('jenis_kelamin'),
         ];
 
         $pass = (string) $this->request->getPost('password');
         if ($pass !== '') {
-            $data['password'] = password_hash($pass, PASSWORD_DEFAULT);
+            $data['password'] = $pass;
         }
 
         $this->userModel->update($id, $data);

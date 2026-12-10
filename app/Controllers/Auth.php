@@ -16,7 +16,7 @@ class Auth extends BaseController
     public function login()
     {
         if (session()->get('login')) {
-            return redirect()->to('/profil');
+            return redirect()->to(session()->get('role') === 'admin' ? '/admin/dashboard' : '/profil');
         }
 
         return view('auth/login');
@@ -39,21 +39,29 @@ class Auth extends BaseController
             return redirect()->back()->withInput()->with('error', 'Email atau password salah.');
         }
 
+        if ((int) ($user['aktif'] ?? 0) !== 1) {
+            return redirect()->back()->withInput()->with('error', 'Akun Anda tidak aktif');
+        }
+
+        $role = $user['role'] ?? 'peserta';
+
         session()->set([
             'id'    => $user['id'],
             'nama'  => $user['nama'] ?? 'Pengguna',
             'email' => $user['email'],
-            'role'  => $user['role'] ?? 'user',
+            'role'  => $role,
             'login' => true,
         ]);
 
-        return redirect()->to('/profil')->with('sukses', 'Berhasil login.');
+        $redirect = $role === 'admin' ? '/admin/dashboard' : '/profil';
+
+        return redirect()->to($redirect)->with('sukses', 'Berhasil login.');
     }
 
     public function register()
     {
         if (session()->get('login')) {
-            return redirect()->to('/profil');
+            return redirect()->to(session()->get('role') === 'admin' ? '/admin/dashboard' : '/profil');
         }
 
         return view('auth/register');
@@ -66,6 +74,9 @@ class Auth extends BaseController
             'email'           => 'required|valid_email|is_unique[users.email]',
             'password'        => 'required|min_length[6]',
             'konfirmasi_pass' => 'required|matches[password]',
+            'no_hp'           => 'required|max_length[20]',
+            'tanggal_lahir'   => 'required|valid_date[Y-m-d]',
+            'jenis_kelamin'   => 'required|in_list[Laki-laki,Perempuan]',
         ];
 
         if (! $this->validate($rules)) {
@@ -73,10 +84,14 @@ class Auth extends BaseController
         }
 
         $this->userModel->insert([
-            'nama'     => $this->request->getPost('nama'),
-            'email'    => $this->request->getPost('email'),
-            'password' => password_hash((string) $this->request->getPost('password'), PASSWORD_DEFAULT),
-            'role'     => 'user',
+            'nama'          => $this->request->getPost('nama'),
+            'email'         => $this->request->getPost('email'),
+            'password'      => $this->request->getPost('password'),
+            'role'          => 'peserta',
+            'no_hp'         => $this->request->getPost('no_hp'),
+            'tanggal_lahir' => $this->request->getPost('tanggal_lahir'),
+            'jenis_kelamin' => $this->request->getPost('jenis_kelamin'),
+            'aktif'         => 1,
         ]);
 
         return redirect()->to('/login')->with('sukses', 'Pendaftaran akun berhasil, silakan login.');
