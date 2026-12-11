@@ -27,22 +27,12 @@ class Peserta extends AdminBaseController
         $pendaftaranModel = new PendaftaranModel();
 
         $kategori = $eventId !== null ? $kategoriModel->byEvent($eventId) : [];
-
-        if ($eventId !== null) {
-            $peserta = $pendaftaranModel->byEvent(
-                $eventId,
-                $kategoriId,
-                $status !== '' ? $status : null,
-                $cari !== '' ? $cari : null
-            );
-        } else {
-            $peserta = $pendaftaranModel->filterAdmin(
-                null,
-                null,
-                $status !== '' ? $status : null,
-                $cari !== '' ? $cari : null
-            );
-        }
+        $peserta  = $pendaftaranModel->filterAdmin(
+            $eventId,
+            $eventId !== null ? $kategoriId : null,
+            $status !== '' ? $status : null,
+            $cari !== '' ? $cari : null
+        );
 
         return view('admin/peserta/index', [
             'events'       => $events,
