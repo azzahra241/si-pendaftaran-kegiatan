@@ -86,9 +86,11 @@ class Checkin extends AdminBaseController
             return $this->response
                 ->setStatusCode($ok ? 200 : 422)
                 ->setJSON([
-                    'ok'    => $ok,
-                    'pesan' => $pesan,
-                    'data'  => $data,
+                    'ok'         => $ok,
+                    'pesan'      => $pesan,
+                    'data'       => $data,
+                    'csrf_name'  => csrf_token(),
+                    'csrf_token' => csrf_hash(),
                 ]);
         }
 
