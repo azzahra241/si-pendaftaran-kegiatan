@@ -1,0 +1,252 @@
+<?= $this->extend('layouts/admin') ?>
+
+<?= $this->section('content') ?>
+
+<?php
+$activeMenu = 'event';
+$adminName  = $adminName ?? (session()->get('nama') ?? 'Az-Zahra');
+$isEdit     = ! empty($event['id']);
+$eventData  = $event ?? [
+    'id'            => 1,
+    'nama'          => 'LariKuy Fun Run 2026',
+    'status'        => 'dibuka',
+    'penyelenggara' => 'Komunitas LariKuy',
+    'lokasi'        => 'Lapangan Gasibu, Bandung',
+    'tanggal_event' => '2026-12-20T06:00',
+    'batas_daftar'  => '2026-12-15T23:59',
+    'deskripsi'     => 'Fun run komunitas terbuka untuk kategori 5KM dan 10KM di kawasan Gasibu Bandung. Pengambilan race pack dilaksanakan pada 19 Desember 2026 pukul 09.00-17.00 WIB di Area Parkir Timur Gasibu dengan menunjukkan tiket dan nomor BIB.',
+    'poster'        => 'poster-funrun-2026.webp',
+];
+
+$eventId       = (int) ($eventData['id'] ?? 1);
+$formAction    = $isEdit ? site_url('admin/event/update/' . $eventId) : site_url('admin/event/simpan');
+$daftarStatus  = $daftarStatus ?? ['draft', 'dibuka', 'ditutup', 'selesai'];
+$kategoriList  = $kategori ?? [
+    ['id' => 1, 'nama' => '5KM', 'jarak_km' => 5, 'terisi' => 210, 'kuota' => 300, 'usia_min' => 12, 'bib_awal' => 1001],
+    ['id' => 2, 'nama' => '10KM', 'jarak_km' => 10, 'terisi' => 210, 'kuota' => 500, 'usia_min' => 17, 'bib_awal' => 2001],
+];
+$totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0), $kategoriList));
+?>
+
+<!-- Top Header -->
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-dark mb-1">Form Event &amp; Kategori</h1>
+        <p class="text-secondary small mb-0">Atur detail acara lari beserta kategori jarak, kuota, dan nomor BIB</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="lk-admin-pill"><?= esc($adminName) ?> &middot; Panitia</span>
+        <a href="<?= site_url('admin/event') ?>" class="btn btn-outline-secondary btn-sm fw-semibold">
+            &larr; Kembali ke Daftar Event
+        </a>
+    </div>
+</div>
+
+<!-- Card 1: Detail Event -->
+<div class="card lk-admin-card mb-4 shadow-sm">
+    <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
+            <h2 class="h6 fw-bold text-dark mb-0">Detail Event</h2>
+            <span class="text-secondary" style="font-size: 0.78rem;">Kolom bertanda * wajib diisi</span>
+        </div>
+
+        <form action="<?= $formAction ?>" method="post" enctype="multipart/form-data">
+            <?= csrf_field() ?>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-md-6">
+                    <label for="nama" class="form-label small fw-semibold">Nama Event *</label>
+                    <input
+                        type="text"
+                        id="nama"
+                        name="nama"
+                        class="form-control"
+                        value="<?= old('nama', $eventData['nama'] ?? '') ?>"
+                        required
+                    >
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="status" class="form-label small fw-semibold">Status Event *</label>
+                    <select id="status" name="status" class="form-select" required>
+                        <?php foreach ($daftarStatus as $st): ?>
+                            <option value="<?= esc($st) ?>" <?= old('status', $eventData['status'] ?? 'dibuka') === $st ? 'selected' : '' ?>>
+                                <?= esc(ucfirst($st)) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="penyelenggara" class="form-label small fw-semibold">Penyelenggara *</label>
+                    <input
+                        type="text"
+                        id="penyelenggara"
+                        name="penyelenggara"
+                        class="form-control"
+                        value="<?= old('penyelenggara', $eventData['penyelenggara'] ?? '') ?>"
+                        required
+                    >
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="lokasi" class="form-label small fw-semibold">Lokasi *</label>
+                    <input
+                        type="text"
+                        id="lokasi"
+                        name="lokasi"
+                        class="form-control"
+                        value="<?= old('lokasi', $eventData['lokasi'] ?? '') ?>"
+                        required
+                    >
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="tanggal_event" class="form-label small fw-semibold">Tanggal Event *</label>
+                    <input
+                        type="datetime-local"
+                        id="tanggal_event"
+                        name="tanggal_event"
+                        class="form-control"
+                        value="<?= old('tanggal_event', date('Y-m-d\TH:i', strtotime((string) ($eventData['tanggal_event'] ?? '2026-12-20 06:00:00')))) ?>"
+                        required
+                    >
+                </div>
+
+                <div class="col-12 col-md-6">
+                    <label for="batas_daftar" class="form-label small fw-semibold">Batas Pendaftaran *</label>
+                    <input
+                        type="datetime-local"
+                        id="batas_daftar"
+                        name="batas_daftar"
+                        class="form-control"
+                        value="<?= old('batas_daftar', date('Y-m-d\TH:i', strtotime((string) ($eventData['batas_daftar'] ?? '2026-12-15 23:59:00')))) ?>"
+                        required
+                    >
+                </div>
+
+                <div class="col-12">
+                    <label for="deskripsi" class="form-label small fw-semibold">Deskripsi Event (Opsional)</label>
+                    <textarea id="deskripsi" name="deskripsi" rows="3" class="form-control"><?= old('deskripsi', $eventData['deskripsi'] ?? '') ?></textarea>
+                </div>
+
+                <div class="col-12 col-md-8">
+                    <label for="poster" class="form-label small fw-semibold">Poster Event</label>
+                    <input type="file" id="poster" name="poster" class="form-control" accept=".jpg,.jpeg,.png,.webp">
+                    <div class="form-text">Format JPG, PNG, atau WEBP &middot; Maksimal 2MB</div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <label class="form-label small fw-semibold">Preview Poster</label>
+                    <div class="lk-poster-preview px-3 text-center">
+                        <span><?= esc($eventData['poster'] ?? 'poster-funrun-2026.webp') ?></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                <a href="<?= site_url('admin/event') ?>" class="btn btn-outline-secondary fw-semibold">Batal</a>
+                <button type="submit" class="btn btn-primary fw-semibold">Simpan Event</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Card 2: Tambah / Edit Kategori -->
+<div class="card lk-admin-card mb-4 shadow-sm">
+    <div class="card-body p-3 p-md-4">
+        <h2 class="h6 fw-bold text-dark mb-3">Tambah / Edit Kategori</h2>
+
+        <form action="<?= site_url('admin/event/' . $eventId . '/kategori/simpan') ?>" method="post">
+            <?= csrf_field() ?>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="kat_nama" class="form-label small fw-semibold">Nama Kategori *</label>
+                    <input type="text" id="kat_nama" name="nama" class="form-control" value="5KM" required>
+                </div>
+
+                <div class="col-6 col-sm-6 col-lg-2">
+                    <label for="jarak_km" class="form-label small fw-semibold">Jarak (KM) *</label>
+                    <input type="number" step="0.1" id="jarak_km" name="jarak_km" class="form-control" value="5" required>
+                </div>
+
+                <div class="col-6 col-sm-4 col-lg-2">
+                    <label for="kuota" class="form-label small fw-semibold">Kuota Peserta *</label>
+                    <input type="number" id="kuota" name="kuota" class="form-control" value="300" required>
+                </div>
+
+                <div class="col-6 col-sm-4 col-lg-2">
+                    <label for="usia_min" class="form-label small fw-semibold">Usia Minimal (Tahun) *</label>
+                    <input type="number" id="usia_min" name="usia_min" class="form-control" value="12" required>
+                </div>
+
+                <div class="col-6 col-sm-4 col-lg-3">
+                    <label for="bib_awal" class="form-label small fw-semibold">Nomor BIB Awal *</label>
+                    <input type="number" id="bib_awal" name="bib_awal" class="form-control" value="1001" required>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="lk-admin-pill">
+                    Rentang BIB otomatis: 1001 &ndash; 1300 (tidak boleh bentrok antar kategori)
+                </span>
+                <button type="submit" class="btn btn-primary fw-semibold">+ Simpan Kategori</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Card 3: Kategori Terdaftar -->
+<div class="card lk-admin-card shadow-sm">
+    <div class="card-body p-3 p-md-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+            <h2 class="h6 fw-bold text-dark mb-0">Kategori Terdaftar</h2>
+            <span class="lk-admin-pill">
+                <?= count($kategoriList) ?> Kategori &middot; Total <?= esc($totalKuotaKat) ?> Kuota
+            </span>
+        </div>
+
+        <div class="table-responsive border rounded-3">
+            <table class="table table-hover mb-0 lk-admin-table">
+                <thead>
+                    <tr>
+                        <th class="ps-3">Kategori</th>
+                        <th>Jarak</th>
+                        <th>Kuota (Terisi)</th>
+                        <th>Min. Usia</th>
+                        <th>Rentang BIB</th>
+                        <th class="text-end pe-3">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($kategoriList as $kat): ?>
+                        <?php
+                        $bibAwal  = (int) ($kat['bib_awal'] ?? 1001);
+                        $kuota    = (int) ($kat['kuota'] ?? 0);
+                        $terisi   = (int) ($kat['terisi'] ?? 0);
+                        $bibAkhir = $bibAwal + max(0, $kuota - 1);
+                        ?>
+                        <tr>
+                            <td class="ps-3 fw-bold"><?= esc($kat['nama']) ?></td>
+                            <td><?= esc((float) ($kat['jarak_km'] ?? 0)) ?> KM</td>
+                            <td class="fw-semibold"><?= esc($terisi) ?> / <?= esc($kuota) ?></td>
+                            <td><?= esc($kat['usia_min'] ?? 0) ?> thn</td>
+                            <td class="font-monospace fw-semibold text-primary"><?= esc($bibAwal) ?> &ndash; <?= esc($bibAkhir) ?></td>
+                            <td class="text-end pe-3">
+                                <a href="<?= site_url('admin/kategori/edit/' . ($kat['id'] ?? 1)) ?>" class="text-decoration-none fw-semibold small text-primary me-2">Edit</a>
+                                <form action="<?= site_url('admin/kategori/hapus/' . ($kat['id'] ?? 1)) ?>" method="post" class="d-inline">
+                                    <?= csrf_field() ?>
+                                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold">Hapus</button>
+                                </form>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<?= $this->endSection() ?>
