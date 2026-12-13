@@ -22,6 +22,31 @@ $statSisa   = max(0, $totalKuota - $statAktif);
 $statHadir  = (int) ($statistik['total_hadir'] ?? 150);
 $statBatal  = (int) ($statistik['total_dibatalkan'] ?? 12);
 
+$kategoriMonitor = $kategoriMonitor ?? null;
+if ($kategoriMonitor === null && isset($statistik) && ! empty($featuredEvent['id'])) {
+    try {
+        $katRows = (new \App\Models\KategoriLariModel())->withSisaKuota((int) $featuredEvent['id']);
+        $kategoriMonitor = array_map(static function (array $k): array {
+            $kuota   = (int) ($k['kuota'] ?? 0);
+            $terisi  = (int) ($k['terisi'] ?? 0);
+            $sisa    = max(0, (int) ($k['sisa_kuota'] ?? ($kuota - $terisi)));
+            $persen  = $kuota > 0 ? (int) round(($terisi / $kuota) * 100) : 0;
+
+            return [
+                'nama'      => 'Kategori ' . ($k['nama'] ?? ''),
+                'usia_min'  => (int) ($k['usia_min'] ?? 0),
+                'bib_awal'  => (int) ($k['bib_awal'] ?? 0),
+                'kuota'     => $kuota,
+                'terdaftar' => $terisi,
+                'sisa'      => $sisa,
+                'persen'    => $persen,
+            ];
+        }, $katRows);
+    } catch (\Throwable $e) {
+        $kategoriMonitor = null;
+    }
+}
+
 $kategoriMonitor = $kategoriMonitor ?? [
     [
         'nama'      => 'Kategori 5KM',
@@ -43,12 +68,30 @@ $kategoriMonitor = $kategoriMonitor ?? [
     ],
 ];
 
-$listPendaftar = ! empty($pendaftaranTerbaru) ? $pendaftaranTerbaru : [
+$listPendaftar = isset($pendaftaranTerbaru) ? $pendaftaranTerbaru : [
     ['peserta_nama' => 'Andi', 'kategori_nama' => '5KM', 'ukuran_jersey' => 'L', 'status' => 'terdaftar'],
     ['peserta_nama' => 'Siti', 'kategori_nama' => '10KM', 'ukuran_jersey' => 'S', 'status' => 'hadir'],
     ['peserta_nama' => 'Budi', 'kategori_nama' => '5KM', 'ukuran_jersey' => 'M', 'status' => 'terdaftar'],
     ['peserta_nama' => 'Rina', 'kategori_nama' => '10KM', 'ukuran_jersey' => 'XL', 'status' => 'terdaftar'],
 ];
+
+$ringkasanJersey = $ringkasanJersey ?? null;
+if ($ringkasanJersey === null && isset($statistik)) {
+    try {
+        $rekapJ = (new \App\Models\PendaftaranModel())->rekapJersey();
+        $maxJ   = max(1, max($rekapJ));
+        $ringkasanJersey = [];
+        foreach ($rekapJ as $uk => $jml) {
+            $ringkasanJersey[] = [
+                'ukuran' => $uk,
+                'jumlah' => (int) $jml,
+                'persen' => (int) round(((int) $jml / $maxJ) * 100),
+            ];
+        }
+    } catch (\Throwable $e) {
+        $ringkasanJersey = null;
+    }
+}
 
 $ringkasanJersey = $ringkasanJersey ?? [
     ['ukuran' => 'S', 'jumlah' => 65, 'persen' => 46],
