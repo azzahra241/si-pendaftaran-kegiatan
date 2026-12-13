@@ -1,7 +1,22 @@
 <?php
-$activeMenu = $activeMenu ?? 'dashboard';
-$adminName  = $adminName ?? (session()->get('nama') ?? 'Az-Zahra');
-$initials   = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string) $adminName) ?: 'AZ', 0, 2));
+$uriPath = trim(uri_string(), '/');
+if (isset($activeMenu)) {
+    // pakai nilai eksplisit jika dikirim controller
+} elseif (str_contains($uriPath, 'kategori')) {
+    $activeMenu = 'kategori';
+} elseif (str_contains($uriPath, 'admin/event') || str_contains($uriPath, 'preview/admin/event')) {
+    $activeMenu = 'event';
+} elseif (str_contains($uriPath, 'admin/peserta') || str_contains($uriPath, 'preview/admin/peserta')) {
+    $activeMenu = 'peserta';
+} elseif (str_contains($uriPath, 'admin/checkin') || str_contains($uriPath, 'preview/admin/checkin')) {
+    $activeMenu = 'checkin';
+} elseif (str_contains($uriPath, 'admin/laporan') || str_contains($uriPath, 'preview/admin/laporan')) {
+    $activeMenu = 'laporan';
+} else {
+    $activeMenu = 'dashboard';
+}
+$adminName = $adminName ?? (session()->get('nama') ?? 'Az-Zahra');
+$initials  = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string) $adminName) ?: 'AZ', 0, 2));
 ?>
 <!DOCTYPE html>
 <html lang="id">
