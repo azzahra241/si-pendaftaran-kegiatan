@@ -38,10 +38,17 @@ $totalPersenKat = $totalKuotaKat > 0 ? (int) round((($totalKuotaKat - $totalSisa
 $listJersey = ['S' => 65, 'M' => 140, 'L' => 120, 'XL' => 70, 'XXL' => 25];
 if (isset($rekapJersey) && is_array($rekapJersey)) {
     $listJersey = ['S' => 0, 'M' => 0, 'L' => 0, 'XL' => 0, 'XXL' => 0];
-    foreach ($rekapJersey as $rj) {
-        $uk = strtoupper((string) ($rj['ukuran_jersey'] ?? $rj['ukuran'] ?? ''));
-        if (isset($listJersey[$uk])) {
-            $listJersey[$uk] = (int) ($rj['total'] ?? $rj['jumlah'] ?? 0);
+    foreach ($rekapJersey as $key => $val) {
+        if (is_array($val)) {
+            $uk = strtoupper((string) ($val['ukuran_jersey'] ?? $val['ukuran'] ?? ''));
+            if (isset($listJersey[$uk])) {
+                $listJersey[$uk] = (int) ($val['total'] ?? $val['jumlah'] ?? 0);
+            }
+        } else {
+            $uk = strtoupper((string) $key);
+            if (isset($listJersey[$uk])) {
+                $listJersey[$uk] = (int) $val;
+            }
         }
     }
 }
@@ -168,7 +175,7 @@ $listDetail = isset($detailPeserta) ? $detailPeserta : [
                                 $kPersen = $kKuota > 0 ? (int) round((($kKuota - $kSisa) / $kKuota) * 100) : 0;
                                 ?>
                                 <tr>
-                                    <td class="ps-3 fw-bold"><?= esc($rk['nama'] ?? '-') ?></td>
+                                    <td class="ps-3 fw-bold"><?= esc($rk['kategori_nama'] ?? $rk['nama'] ?? '-') ?></td>
                                     <td><?= esc($kKuota) ?></td>
                                     <td class="fw-semibold text-primary"><?= esc($kDaftar) ?></td>
                                     <td class="fw-semibold"><?= esc($kHadir) ?></td>
