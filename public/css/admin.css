@@ -8,17 +8,32 @@
 }
 
 .lk-admin-sidebar {
-  width: 256px;
-  flex-shrink: 0;
+  --bs-offcanvas-width: 268px;
   background-color: var(--lk-white);
   border-right: 1px solid var(--lk-border);
 }
 
 @media (min-width: 992px) {
   .lk-admin-sidebar {
+    width: 256px;
+    flex-shrink: 0;
     position: sticky;
     top: 0;
     height: 100vh;
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .lk-admin-table th,
+  .lk-admin-table td {
+    padding: 0.6rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .lk-admin-pill {
+    font-size: 0.74rem;
+    padding: 0.3rem 0.65rem;
   }
 }
 
