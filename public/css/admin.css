@@ -1,0 +1,181 @@
+/* LariKuy Admin Panel - Bootstrap 5 Theme Extensions
+ * Dimuat SETELAH bootstrap.min.css dan css/larikuy.css di app/Views/layouts/admin.php
+ */
+
+.lk-admin-shell {
+  min-height: 100vh;
+  background-color: var(--lk-canvas);
+}
+
+.lk-admin-sidebar {
+  width: 256px;
+  flex-shrink: 0;
+  background-color: var(--lk-white);
+  border-right: 1px solid var(--lk-border);
+}
+
+@media (min-width: 992px) {
+  .lk-admin-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+}
+
+.lk-admin-brand-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 0.5rem;
+  background-color: var(--lk-sage-700);
+  flex-shrink: 0;
+}
+
+.lk-admin-nav .nav-link {
+  color: var(--lk-muted);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.lk-admin-nav .nav-link:hover {
+  background-color: var(--lk-mint-50);
+  color: var(--lk-ink);
+}
+
+.lk-admin-nav .nav-link.active {
+  background-color: var(--lk-sage-700);
+  color: #ffffff;
+}
+
+.lk-admin-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  background-color: var(--lk-mint-50);
+  border: 1px solid var(--lk-sage-200);
+  color: var(--lk-success-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lk-admin-card {
+  background-color: var(--lk-white);
+  border: 1px solid var(--lk-border);
+  border-radius: 0.75rem;
+}
+
+.lk-admin-pill {
+  background-color: var(--lk-mint-50);
+  border: 1px solid var(--lk-sage-200);
+  color: var(--lk-success-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+}
+
+.lk-admin-stat-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 0.45rem;
+  background-color: var(--lk-mint-50);
+  color: var(--lk-success-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lk-admin-stat-icon.is-danger {
+  background-color: var(--lk-danger-bg);
+  color: var(--lk-danger-text);
+}
+
+.lk-admin-mini-box {
+  background-color: var(--lk-canvas);
+  border: 1px solid var(--lk-border);
+  border-radius: 0.5rem;
+  padding: 0.625rem 0.75rem;
+}
+
+.lk-admin-table thead th {
+  background-color: var(--lk-mint-50);
+  color: var(--lk-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--lk-sage-200);
+  white-space: nowrap;
+}
+
+.lk-admin-table tbody td {
+  vertical-align: middle;
+  font-size: 0.85rem;
+  border-color: var(--lk-border);
+}
+
+.lk-badge-open {
+  background-color: var(--lk-mint-50);
+  border: 1px solid var(--lk-sage-200);
+  color: var(--lk-success-text);
+}
+
+.lk-badge-registered {
+  background-color: #d7ede0;
+  border: 1px solid var(--lk-sage-200);
+  color: var(--lk-success-text);
+}
+
+.lk-badge-hadir {
+  background-color: var(--lk-sage-700);
+  color: #ffffff;
+}
+
+.lk-badge-cancelled {
+  background-color: var(--lk-danger-bg);
+  border: 1px solid var(--lk-danger-border);
+  color: var(--lk-danger-text);
+}
+
+.lk-badge-wali {
+  background-color: var(--lk-warning-bg);
+  border: 1px solid var(--lk-warning-border);
+  color: var(--lk-warning-text);
+}
+
+.lk-poster-preview {
+  background-color: var(--lk-mint-50);
+  border: 1px dashed var(--lk-sage-200);
+  border-radius: 0.5rem;
+  min-height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lk-success-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+@media print {
+  .lk-admin-sidebar,
+  .lk-no-print {
+    display: none !important;
+  }
+
+  .lk-admin-shell {
+    background-color: #ffffff !important;
+  }
+
+  .lk-admin-card {
+    box-shadow: none !important;
+    border-color: #dee2e6 !important;
+  }
+}
