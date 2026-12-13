@@ -225,12 +225,32 @@ $daftarPeserta = isset($peserta) ? $peserta : [
                             </td>
                             <td class="text-end pe-3">
                                 <?php if ($sudah): ?>
-                                    <form action="<?= site_url('admin/checkin/batal/' . ($row['id'] ?? 0)) ?>" method="post" class="d-inline">
-                                        <?= csrf_field() ?>
-                                        <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.76rem;">
-                                            Batal Check-in
-                                        </button>
-                                    </form>
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-danger btn-sm py-1 px-2"
+                                        style="font-size: 0.76rem;"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalAdminBatalCheckin"
+                                        data-batal-url="<?= esc(site_url('admin/checkin/batal/' . ($row['id'] ?? 0))) ?>"
+                                        data-peserta-nama="<?= esc($row['peserta_nama'] ?? '-') ?>"
+                                        data-no-bib="<?= esc($row['no_bib'] ?? '-') ?>"
+                                    >
+                                        Batal Check-in
+                                    </button>
+                                <?php elseif ($perluWali): ?>
+                                    <button
+                                        type="button"
+                                        class="btn btn-primary btn-sm py-1 px-3"
+                                        style="font-size: 0.76rem;"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalAdminCheckinWali"
+                                        data-pendaftaran-id="<?= esc($row['id'] ?? 0) ?>"
+                                        data-peserta-nama="<?= esc($row['peserta_nama'] ?? '-') ?>"
+                                        data-no-bib="<?= esc($row['no_bib'] ?? '-') ?>"
+                                        data-nama-wali="<?= esc($row['nama_wali'] ?? '-') ?>"
+                                    >
+                                        Check-in
+                                    </button>
                                 <?php else: ?>
                                     <form action="<?= site_url('admin/checkin/proses') ?>" method="post" class="d-inline">
                                         <?= csrf_field() ?>
@@ -255,5 +275,89 @@ $daftarPeserta = isset($peserta) ? $peserta : [
         </a>
     </div>
 </div>
+
+<!-- Modal Konfirmasi Check-in Peserta < 17 Tahun (Bootstrap 5.3) -->
+<div class="modal fade" id="modalAdminCheckinWali" tabindex="-1" aria-labelledby="modalAdminCheckinWaliLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title h5 fw-bold" id="modalAdminCheckinWaliLabel">Verifikasi Peserta di Bawah 17 Tahun</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Peserta <strong id="modalWaliNama">-</strong> (Nomor BIB <span class="font-monospace fw-bold" id="modalWaliBib">-</span>) berusia di bawah 17 tahun.
+                </p>
+                <div class="alert alert-warning py-2 px-3 small mb-2">
+                    <strong>Wali terdaftar:</strong> <span id="modalWaliOrangTua">-</span><br>
+                    Pastikan peserta telah menyerahkan <strong>surat izin orang tua bertanda tangan secara fisik</strong> sebelum menandai check-in hadir.
+                </div>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <form action="<?= site_url('admin/checkin/proses') ?>" method="post">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="pendaftaran_id" id="modalWaliPendaftaranId" value="">
+                    <button type="submit" class="btn btn-primary fw-semibold">Berkas Lengkap, Tandai Hadir</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Batal Check-in (Bootstrap 5.3) -->
+<div class="modal fade" id="modalAdminBatalCheckin" tabindex="-1" aria-labelledby="modalAdminBatalCheckinLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title h5 fw-bold" id="modalAdminBatalCheckinLabel">Konfirmasi Batal Check-in</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Anda akan membatalkan status check-in untuk <strong id="modalBatalCheckinNama">-</strong>
+                    (Nomor BIB <span class="font-monospace fw-bold" id="modalBatalCheckinBib">-</span>).
+                </p>
+                <p class="small text-secondary mb-0">
+                    Status peserta akan dikembalikan menjadi Terdaftar (belum mengambil race pack).
+                </p>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kembali</button>
+                <form id="formAdminBatalCheckin" method="post" action="">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger fw-semibold">Ya, Batalkan Check-in</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalWali = document.getElementById('modalAdminCheckinWali');
+    if (modalWali) {
+        modalWali.addEventListener('show.bs.modal', function (event) {
+            var btn = event.relatedTarget;
+            if (!btn) return;
+            document.getElementById('modalWaliPendaftaranId').value = btn.getAttribute('data-pendaftaran-id') || '';
+            document.getElementById('modalWaliNama').textContent = btn.getAttribute('data-peserta-nama') || '-';
+            document.getElementById('modalWaliBib').textContent = btn.getAttribute('data-no-bib') || '-';
+            document.getElementById('modalWaliOrangTua').textContent = btn.getAttribute('data-nama-wali') || '-';
+        });
+    }
+
+    var modalBatal = document.getElementById('modalAdminBatalCheckin');
+    if (modalBatal) {
+        modalBatal.addEventListener('show.bs.modal', function (event) {
+            var btn = event.relatedTarget;
+            if (!btn) return;
+            document.getElementById('formAdminBatalCheckin').action = btn.getAttribute('data-batal-url') || '';
+            document.getElementById('modalBatalCheckinNama').textContent = btn.getAttribute('data-peserta-nama') || '-';
+            document.getElementById('modalBatalCheckinBib').textContent = btn.getAttribute('data-no-bib') || '-';
+        });
+    }
+});
+</script>
 
 <?= $this->endSection() ?>
