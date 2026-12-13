@@ -236,10 +236,16 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
                             <td class="font-monospace fw-semibold text-primary"><?= esc($bibAwal) ?> &ndash; <?= esc($bibAkhir) ?></td>
                             <td class="text-end pe-3">
                                 <a href="<?= site_url('admin/kategori/edit/' . ($kat['id'] ?? 1)) ?>" class="text-decoration-none fw-semibold small text-primary me-2">Edit</a>
-                                <form action="<?= site_url('admin/kategori/hapus/' . ($kat['id'] ?? 1)) ?>" method="post" class="d-inline">
-                                    <?= csrf_field() ?>
-                                    <button type="submit" class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold">Hapus</button>
-                                </form>
+                                <button
+                                    type="button"
+                                    class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalAdminHapusKategori"
+                                    data-hapus-url="<?= esc(site_url('admin/kategori/hapus/' . ($kat['id'] ?? 1))) ?>"
+                                    data-kategori-nama="<?= esc($kat['nama']) ?>"
+                                >
+                                    Hapus
+                                </button>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -248,5 +254,45 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
         </div>
     </div>
 </div>
+
+<!-- Modal Konfirmasi Hapus Kategori (Bootstrap 5.3) -->
+<div class="modal fade" id="modalAdminHapusKategori" tabindex="-1" aria-labelledby="modalAdminHapusKategoriLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title h5 fw-bold" id="modalAdminHapusKategoriLabel">Konfirmasi Hapus Kategori</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Anda akan menghapus kategori <strong id="modalAdminHapusKatNama">-</strong> dari event ini.
+                </p>
+                <p class="small text-secondary mb-0">
+                    Aksi ini tidak dapat dibatalkan. Pastikan belum ada pendaftaran aktif pada kategori tersebut.
+                </p>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <form id="formAdminHapusKategori" method="post" action="">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger fw-semibold">Ya, Hapus Kategori</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('modalAdminHapusKategori');
+    if (!modalEl) return;
+    modalEl.addEventListener('show.bs.modal', function (event) {
+        var btn = event.relatedTarget;
+        if (!btn) return;
+        document.getElementById('formAdminHapusKategori').action = btn.getAttribute('data-hapus-url') || '';
+        document.getElementById('modalAdminHapusKatNama').textContent = btn.getAttribute('data-kategori-nama') || '-';
+    });
+});
+</script>
 
 <?= $this->endSection() ?>

@@ -171,12 +171,18 @@ $daftarPeserta = ! empty($peserta) ? $peserta : [
                                             Tandai Hadir
                                         </button>
                                     </form>
-                                    <form action="<?= site_url('admin/peserta/batal/' . ($row['id'] ?? 1)) ?>" method="post" class="d-inline">
-                                        <?= csrf_field() ?>
-                                        <button type="submit" class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.76rem;">
-                                            Batalkan
-                                        </button>
-                                    </form>
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-danger btn-sm py-1 px-2"
+                                        style="font-size: 0.76rem;"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalAdminBatalPeserta"
+                                        data-batal-url="<?= esc(site_url('admin/peserta/batal/' . ($row['id'] ?? 1))) ?>"
+                                        data-peserta-nama="<?= esc($row['peserta_nama'] ?? '-') ?>"
+                                        data-no-bib="<?= esc($row['no_bib'] ?? '-') ?>"
+                                    >
+                                        Batalkan
+                                    </button>
                                 <?php endif; ?>
                             </div>
                         </td>
@@ -201,5 +207,47 @@ $daftarPeserta = ! empty($peserta) ? $peserta : [
         </nav>
     </div>
 </div>
+
+<!-- Modal Konfirmasi Pembatalan Peserta (Bootstrap 5.3) -->
+<div class="modal fade" id="modalAdminBatalPeserta" tabindex="-1" aria-labelledby="modalAdminBatalPesertaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title h5 fw-bold" id="modalAdminBatalPesertaLabel">Konfirmasi Pembatalan</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Anda akan membatalkan pendaftaran peserta <strong id="modalAdminBatalNama">-</strong>
+                    (Nomor BIB <span class="font-monospace fw-bold" id="modalAdminBatalBib">-</span>).
+                </p>
+                <p class="small text-secondary mb-0">
+                    Status peserta akan diubah menjadi dibatalkan dan kursi dikembalikan ke kuota kategori.
+                </p>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kembali</button>
+                <form id="formAdminBatalPeserta" method="post" action="">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger fw-semibold">Ya, Batalkan Pendaftaran</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalEl = document.getElementById('modalAdminBatalPeserta');
+    if (!modalEl) return;
+    modalEl.addEventListener('show.bs.modal', function (event) {
+        var btn = event.relatedTarget;
+        if (!btn) return;
+        document.getElementById('formAdminBatalPeserta').action = btn.getAttribute('data-batal-url') || '';
+        document.getElementById('modalAdminBatalNama').textContent = btn.getAttribute('data-peserta-nama') || '-';
+        document.getElementById('modalAdminBatalBib').textContent = btn.getAttribute('data-no-bib') || '-';
+    });
+});
+</script>
 
 <?= $this->endSection() ?>

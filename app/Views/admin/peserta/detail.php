@@ -17,10 +17,14 @@ $st         = strtolower((string) ($p['status'] ?? 'terdaftar'));
 
     <div class="d-flex gap-2">
         <?php if ($st === 'terdaftar'): ?>
-            <form action="<?= site_url('admin/peserta/batal/' . ($p['id'] ?? 0)) ?>" method="post">
-                <?= csrf_field() ?>
-                <button type="submit" class="btn btn-outline-danger btn-sm fw-semibold">Batalkan Pendaftaran</button>
-            </form>
+            <button
+                type="button"
+                class="btn btn-outline-danger btn-sm fw-semibold"
+                data-bs-toggle="modal"
+                data-bs-target="#modalAdminBatalDetail"
+            >
+                Batalkan Pendaftaran
+            </button>
         <?php endif; ?>
         <a href="<?= site_url('admin/peserta') ?>" class="btn btn-outline-secondary btn-sm">&larr; Kembali</a>
     </div>
@@ -99,5 +103,34 @@ $st         = strtolower((string) ($p['status'] ?? 'terdaftar'));
         </div>
     </div>
 </div>
+
+<?php if ($st === 'terdaftar'): ?>
+<div class="modal fade" id="modalAdminBatalDetail" tabindex="-1" aria-labelledby="modalAdminBatalDetailLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title h5 fw-bold" id="modalAdminBatalDetailLabel">Konfirmasi Pembatalan</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Anda akan membatalkan pendaftaran peserta <strong><?= esc($p['peserta_nama'] ?? '-') ?></strong>
+                    (Nomor BIB <span class="font-monospace fw-bold"><?= esc($p['no_bib'] ?? '-') ?></span>).
+                </p>
+                <p class="small text-secondary mb-0">
+                    Status peserta akan diubah menjadi dibatalkan dan kursi dikembalikan ke kuota kategori.
+                </p>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Kembali</button>
+                <form action="<?= site_url('admin/peserta/batal/' . ($p['id'] ?? 0)) ?>" method="post">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger fw-semibold">Ya, Batalkan Pendaftaran</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <?= $this->endSection() ?>
