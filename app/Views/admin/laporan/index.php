@@ -244,11 +244,12 @@ $listDetail = isset($detailPeserta) ? $detailPeserta : [
 </div>
 
 <!-- Tabel Detail Peserta -->
+<div class="lk-print-page-break">
 <div class="card lk-admin-card shadow-sm">
     <div class="card-body p-3 p-md-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h2 class="h6 fw-bold text-dark mb-0">Tabel Detail Peserta</h2>
-            <span class="text-secondary small">Menampilkan <?= count($listDetail) ?> data peserta</span>
+            <span class="text-dark small fw-semibold">Menampilkan <?= count($listDetail) ?> data peserta</span>
         </div>
 
         <div class="table-responsive border rounded-3">
@@ -298,10 +299,10 @@ $listDetail = isset($detailPeserta) ? $detailPeserta : [
                                         <span class="badge rounded-pill lk-badge-registered">Terdaftar</span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-secondary small">
+                                <td class="text-dark small">
                                     <?= ! empty($row['waktu_daftar']) ? esc(date('d M Y, H:i', strtotime((string) $row['waktu_daftar']))) : '-' ?>
                                 </td>
-                                <td class="pe-3 text-secondary small">
+                                <td class="pe-3 text-dark small">
                                     <?= ! empty($row['waktu_checkin']) ? esc(date('d M Y, H:i', strtotime((string) $row['waktu_checkin']))) : '-' ?>
                                 </td>
                             </tr>
@@ -311,6 +312,7 @@ $listDetail = isset($detailPeserta) ? $detailPeserta : [
             </table>
         </div>
     </div>
+</div>
 </div>
 
 <?= $this->endSection() ?>

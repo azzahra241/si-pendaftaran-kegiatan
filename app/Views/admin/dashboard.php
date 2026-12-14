@@ -122,8 +122,12 @@ $ringkasanJersey = $ringkasanJersey ?? [
     <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3 p-3 p-md-4">
         <div>
             <h2 class="h5 fw-bold text-dark mb-1"><?= esc($featuredEvent['nama']) ?></h2>
-            <span class="badge rounded-pill lk-badge-open mb-2">
-                &bull; <?= esc(ucfirst((string) ($featuredEvent['status'] ?? 'dibuka'))) ?>
+            <?php
+            $evStatus = strtolower((string) ($featuredEvent['status'] ?? 'dibuka'));
+            $pillClass = $evStatus === 'dibuka' ? 'is-open' : ($evStatus === 'ditutup' ? 'is-closed' : '');
+            ?>
+            <span class="lk-admin-pill <?= $pillClass ?> mb-2">
+                &bull; <?= esc(ucfirst($evStatus)) ?>
             </span>
             <div class="text-secondary small">
                 <?= esc(date('d F Y', strtotime((string) ($featuredEvent['tanggal_event'] ?? '2026-12-20')))) ?>
@@ -205,7 +209,7 @@ $ringkasanJersey = $ringkasanJersey ?? [
                                 Min. usia <?= esc($kat['usia_min']) ?> tahun | BIB mulai <?= esc($kat['bib_awal']) ?>
                             </div>
                         </div>
-                        <span class="badge rounded-pill lk-badge-open"><?= esc($kat['persen']) ?>% terisi</span>
+                        <span class="lk-admin-pill <?= (int) ($kat['persen'] ?? 0) >= 100 ? 'is-closed' : 'is-open' ?>"><?= esc($kat['persen']) ?>% terisi</span>
                     </div>
 
                     <div class="progress mb-3" style="height: 8px;">

@@ -48,7 +48,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
     <div class="card-body p-3 p-md-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pb-2 border-bottom">
             <h2 class="h6 fw-bold text-dark mb-0">Detail Event</h2>
-            <span class="text-secondary" style="font-size: 0.78rem;">Kolom bertanda * wajib diisi</span>
+            <span class="text-dark fw-bold" style="font-size: 0.78rem;">Kolom bertanda * wajib diisi</span>
         </div>
 
         <form action="<?= $formAction ?>" method="post" enctype="multipart/form-data">
@@ -139,8 +139,22 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
 
                 <div class="col-12 col-md-4">
                     <label class="form-label small fw-semibold">Preview Poster</label>
-                    <div class="lk-poster-preview px-3 text-center">
-                        <span><?= esc($eventData['poster'] ?? 'poster-funrun-2026.webp') ?></span>
+                    <?php
+                    $posterVal    = trim((string) ($eventData['poster'] ?? ''));
+                    $hasPosterImg = $isEdit && $posterVal !== '' && $posterVal !== 'poster-funrun-2026.webp';
+                    $posterUrl    = $hasPosterImg ? base_url($posterVal) : '';
+                    ?>
+                    <div id="posterPreviewBox" class="lk-poster-preview p-2 text-center overflow-hidden">
+                        <img
+                            id="posterPreviewImg"
+                            src="<?= esc($posterUrl) ?>"
+                            alt="Preview poster event"
+                            class="img-fluid rounded <?= $hasPosterImg ? '' : 'd-none' ?>"
+                            style="max-height: 160px; object-fit: cover;"
+                        >
+                        <span id="posterPreviewEmpty" class="<?= $hasPosterImg ? 'd-none' : '' ?>">
+                            <?= $posterVal !== '' ? esc($posterVal) : 'Belum ada poster dipilih' ?>
+                        </span>
                     </div>
                 </div>
             </div>
@@ -189,7 +203,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
             </div>
 
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
-                <span class="lk-admin-pill">
+                <span class="small text-secondary">
                     Rentang BIB otomatis: 1001 &ndash; 1300 (tidak boleh bentrok antar kategori)
                 </span>
                 <button type="submit" class="btn btn-primary fw-semibold">+ Simpan Kategori</button>
@@ -203,7 +217,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
     <div class="card-body p-3 p-md-4">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
             <h2 class="h6 fw-bold text-dark mb-0">Kategori Terdaftar</h2>
-            <span class="lk-admin-pill">
+            <span class="small text-secondary fw-semibold">
                 <?= count($kategoriList) ?> Kategori &middot; Total <?= esc($totalKuotaKat) ?> Kuota
             </span>
         </div>
@@ -285,13 +299,41 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var modalEl = document.getElementById('modalAdminHapusKategori');
-    if (!modalEl) return;
-    modalEl.addEventListener('show.bs.modal', function (event) {
-        var btn = event.relatedTarget;
-        if (!btn) return;
-        document.getElementById('formAdminHapusKategori').action = btn.getAttribute('data-hapus-url') || '';
-        document.getElementById('modalAdminHapusKatNama').textContent = btn.getAttribute('data-kategori-nama') || '-';
-    });
+    if (modalEl) {
+        modalEl.addEventListener('show.bs.modal', function (event) {
+            var btn = event.relatedTarget;
+            if (!btn) return;
+            document.getElementById('formAdminHapusKategori').action = btn.getAttribute('data-hapus-url') || '';
+            document.getElementById('modalAdminHapusKatNama').textContent = btn.getAttribute('data-kategori-nama') || '-';
+        });
+    }
+
+    var posterInput = document.getElementById('poster');
+    var previewImg = document.getElementById('posterPreviewImg');
+    var previewEmpty = document.getElementById('posterPreviewEmpty');
+    if (posterInput && previewImg && previewEmpty) {
+        var initialSrc = previewImg.getAttribute('src') || '';
+        posterInput.addEventListener('change', function () {
+            var file = this.files && this.files[0];
+            if (file && file.type && file.type.indexOf('image/') === 0) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    previewImg.classList.remove('d-none');
+                    previewEmpty.classList.add('d-none');
+                };
+                reader.readAsDataURL(file);
+            } else if (initialSrc !== '') {
+                previewImg.src = initialSrc;
+                previewImg.classList.remove('d-none');
+                previewEmpty.classList.add('d-none');
+            } else {
+                previewImg.src = '';
+                previewImg.classList.add('d-none');
+                previewEmpty.classList.remove('d-none');
+            }
+        });
+    }
 });
 </script>
 

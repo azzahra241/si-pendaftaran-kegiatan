@@ -89,12 +89,27 @@
 
 .lk-admin-pill {
   background-color: var(--lk-mint-50);
-  border: 1px solid var(--lk-sage-200);
-  color: var(--lk-success-text);
+  border: 1px solid var(--lk-sage-600);
+  color: var(--lk-ink);
   font-size: 0.8rem;
   font-weight: 600;
-  padding: 0.375rem 0.75rem;
-  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  border-radius: 0.25rem;
+  line-height: 1.5;
+  display: inline-flex;
+  align-items: center;
+}
+
+.lk-admin-pill.is-open {
+  background-color: var(--lk-mint-50);
+  border-color: var(--lk-sage-600);
+  color: var(--lk-success-text);
+}
+
+.lk-admin-pill.is-closed {
+  background-color: var(--lk-danger-bg);
+  border-color: var(--lk-danger-text);
+  color: var(--lk-danger-text);
 }
 
 .lk-admin-stat-icon {
@@ -137,33 +152,24 @@
   border-color: var(--lk-border);
 }
 
-.lk-badge-open {
-  background-color: var(--lk-mint-50);
-  border: 1px solid var(--lk-sage-200);
-  color: var(--lk-success-text);
-}
-
-.lk-badge-registered {
-  background-color: #d7ede0;
-  border: 1px solid var(--lk-sage-200);
-  color: var(--lk-success-text);
-}
-
-.lk-badge-hadir {
-  background-color: var(--lk-sage-700);
-  color: #ffffff;
-}
-
+.lk-badge-open,
+.lk-badge-registered,
+.lk-badge-hadir,
 .lk-badge-cancelled {
-  background-color: var(--lk-danger-bg);
-  border: 1px solid var(--lk-danger-border);
-  color: var(--lk-danger-text);
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  color: var(--lk-ink) !important;
+  font-size: 0.875em !important;
+  font-weight: 400 !important;
 }
 
 .lk-badge-wali {
   background-color: var(--lk-warning-bg);
   border: 1px solid var(--lk-warning-border);
-  color: var(--lk-warning-text);
+  border-radius: 0.25rem !important;
+  color: var(--lk-ink);
 }
 
 .lk-poster-preview {
@@ -180,17 +186,78 @@
 }
 
 @media print {
-  .lk-admin-sidebar,
-  .lk-no-print {
-    display: none !important;
+  @page {
+    size: auto;
+    margin: 0;
+  }
+
+  body {
+    margin: 0 !important;
+    padding: 14mm 12mm !important;
+    background-color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .lk-admin-shell {
+    display: block !important;
     background-color: #ffffff !important;
+  }
+
+  .lk-print-page-break {
+    break-before: page;
+    page-break-before: always;
+    padding-top: 14mm !important;
+  }
+
+  .lk-admin-sidebar,
+  .lk-no-print,
+  #toolbarContainer,
+  .ci-debug-toolbar {
+    display: none !important;
   }
 
   .lk-admin-card {
     box-shadow: none !important;
     border-color: #dee2e6 !important;
+    margin-bottom: 10px !important;
+  }
+
+  .lk-admin-card .card-body {
+    padding: 10px 12px !important;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  .lk-admin-table {
+    width: 100% !important;
+    table-layout: auto !important;
+  }
+
+  .lk-admin-table thead th {
+    font-size: 9px !important;
+    padding: 5px 4px !important;
+    white-space: nowrap !important;
+    word-break: normal !important;
+  }
+
+  .lk-admin-table tbody td,
+  .lk-admin-table tfoot td {
+    font-size: 9px !important;
+    padding: 4px !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word;
+  }
+
+  .lk-admin-table tr {
+    break-inside: avoid;
+  }
+
+  .lk-admin-table .badge {
+    font-size: 8.5px !important;
+    padding: 2px 6px !important;
   }
 }
