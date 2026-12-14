@@ -148,7 +148,7 @@ $daftarPeserta = ! empty($peserta) ? $peserta : [
                         </td>
                         <td class="fw-semibold"><?= esc($row['kategori_nama'] ?? '-') ?></td>
                         <td class="fw-semibold"><?= esc($row['ukuran_jersey'] ?? '-') ?></td>
-                        <td class="text-secondary small"><?= esc($row['waktu_daftar'] ?? '-') ?></td>
+                        <td class="text-dark small"><?= esc($row['waktu_daftar'] ?? '-') ?></td>
                         <td>
                             <?php if ($st === 'hadir'): ?>
                                 <span class="badge rounded-pill lk-badge-open">Hadir</span>

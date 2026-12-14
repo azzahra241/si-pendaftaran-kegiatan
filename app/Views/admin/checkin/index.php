@@ -86,10 +86,7 @@ $daftarPeserta = isset($peserta) ? $peserta : [
 <!-- Check-in Cepat Nomor BIB -->
 <div class="card lk-admin-card mb-4 shadow-sm">
     <div class="card-body p-3 p-md-4">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-            <h2 class="h6 fw-bold text-dark mb-0">Check-in Cepat Nomor BIB</h2>
-            <span class="text-secondary" style="font-size: 0.78rem;">Ketik atau pindai nomor BIB untuk proses instan</span>
-        </div>
+        <h2 class="h6 fw-bold text-dark mb-3">Check-in Cepat Nomor BIB</h2>
 
         <form action="<?= site_url('admin/checkin/proses') ?>" method="post" class="row g-3 align-items-end">
             <?= csrf_field() ?>
@@ -220,7 +217,7 @@ $daftarPeserta = isset($peserta) ? $peserta : [
                                     <span class="badge rounded-pill lk-badge-registered">Belum Check-in</span>
                                 <?php endif; ?>
                             </td>
-                            <td class="text-secondary small">
+                            <td class="text-dark small">
                                 <?= ! empty($row['waktu_checkin']) ? esc(date('d M Y, H:i', strtotime((string) $row['waktu_checkin']))) : '-' ?>
                             </td>
                             <td class="text-end pe-3">
