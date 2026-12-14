@@ -2,9 +2,7 @@
 $uriPath = trim(uri_string(), '/');
 if (isset($activeMenu)) {
     // pakai nilai eksplisit jika dikirim controller
-} elseif (str_contains($uriPath, 'kategori')) {
-    $activeMenu = 'kategori';
-} elseif (str_contains($uriPath, 'admin/event') || str_contains($uriPath, 'preview/admin/event')) {
+} elseif (str_contains($uriPath, 'kategori') || str_contains($uriPath, 'admin/event') || str_contains($uriPath, 'preview/admin/event')) {
     $activeMenu = 'event';
 } elseif (str_contains($uriPath, 'admin/peserta') || str_contains($uriPath, 'preview/admin/peserta')) {
     $activeMenu = 'peserta';
@@ -97,11 +95,6 @@ $initials  = strtoupper(substr(preg_replace('/[^A-Za-z]/', '', (string) $adminNa
                             <li class="nav-item">
                                 <a href="<?= site_url('admin/event') ?>" class="nav-link <?= $activeMenu === 'event' ? 'active' : '' ?>">
                                     Kelola Event
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <a href="<?= site_url('admin/event/1/kategori') ?>" class="nav-link <?= $activeMenu === 'kategori' ? 'active' : '' ?>">
-                                    Kelola Kategori
                                 </a>
                             </li>
                             <li class="nav-item">
