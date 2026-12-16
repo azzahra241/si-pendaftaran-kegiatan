@@ -5,20 +5,23 @@
 <?php
 $activeMenu = 'event';
 $adminName  = $adminName ?? (session()->get('nama') ?? 'Az-Zahra');
-$isEdit     = ! empty($event['id']);
+$isEdit       = ! empty($event['id']);
+$kategoriOnly = ! empty($kategoriOnly);
 $eventData  = $event ?? [
-    'id'            => 1,
-    'nama'          => 'LariKuy Fun Run 2026',
+    'id'            => 0,
+    'nama'          => '',
     'status'        => 'dibuka',
-    'penyelenggara' => 'Komunitas LariKuy',
-    'lokasi'        => 'Lapangan Gasibu, Bandung',
-    'tanggal_event' => '2026-12-20T06:00',
-    'batas_daftar'  => '2026-12-15T23:59',
-    'deskripsi'     => 'Fun run komunitas terbuka untuk kategori 5KM dan 10KM di kawasan Gasibu Bandung. Pengambilan race pack dilaksanakan pada 19 Desember 2026 pukul 09.00-17.00 WIB di Area Parkir Timur Gasibu dengan menunjukkan tiket dan nomor BIB.',
-    'poster'        => 'poster-funrun-2026.webp',
+    'penyelenggara' => '',
+    'lokasi'        => '',
+    'tanggal_event' => '',
+    'batas_daftar'  => '',
+    'deskripsi'     => '',
+    'poster'        => '',
 ];
 
-$eventId       = (int) ($eventData['id'] ?? 1);
+$eventId             = (int) ($eventData['id'] ?? 0);
+$defaultTanggalEvent = ! empty($eventData['tanggal_event']) ? date('Y-m-d\TH:i', strtotime((string) $eventData['tanggal_event'])) : '';
+$defaultBatasDaftar  = ! empty($eventData['batas_daftar']) ? date('Y-m-d\TH:i', strtotime((string) $eventData['batas_daftar'])) : '';
 $formAction    = $isEdit ? site_url('admin/event/update/' . $eventId) : site_url('admin/event/simpan');
 $daftarStatus  = $daftarStatus ?? ['draft', 'dibuka', 'ditutup', 'selesai'];
 if (isset($kategori) && is_array($kategori)) {
@@ -34,8 +37,14 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
 <!-- Top Header -->
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
     <div>
-        <h1 class="h3 fw-bold text-dark mb-1">Form Event &amp; Kategori</h1>
-        <p class="text-secondary small mb-0">Atur detail acara lari beserta kategori jarak, kuota, dan nomor BIB</p>
+        <h1 class="h3 fw-bold text-dark mb-1"><?= $kategoriOnly ? 'Kelola Kategori Lari' : 'Form Event &amp; Kategori' ?></h1>
+        <p class="text-secondary small mb-0">
+            <?php if ($kategoriOnly): ?>
+                Atur kategori jarak, kuota peserta, dan nomor BIB untuk event <strong><?= esc($eventData['nama'] ?? '') ?></strong>
+            <?php else: ?>
+                Atur detail acara lari beserta kategori jarak, kuota, dan nomor BIB
+            <?php endif; ?>
+        </p>
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -46,6 +55,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
     </div>
 </div>
 
+<?php if (! $kategoriOnly): ?>
 <!-- Card 1: Detail Event -->
 <div class="card lk-admin-card mb-4 shadow-sm">
     <div class="card-body p-3 p-md-4">
@@ -66,6 +76,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
                         name="nama"
                         class="form-control"
                         value="<?= old('nama', $eventData['nama'] ?? '') ?>"
+                        placeholder="Contoh: LariKuy Fun Run 2026"
                         required
                     >
                 </div>
@@ -89,6 +100,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
                         name="penyelenggara"
                         class="form-control"
                         value="<?= old('penyelenggara', $eventData['penyelenggara'] ?? '') ?>"
+                        placeholder="Contoh: Komunitas LariKuy"
                         required
                     >
                 </div>
@@ -101,6 +113,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
                         name="lokasi"
                         class="form-control"
                         value="<?= old('lokasi', $eventData['lokasi'] ?? '') ?>"
+                        placeholder="Contoh: Lapangan Gasibu, Bandung"
                         required
                     >
                 </div>
@@ -112,7 +125,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
                         id="tanggal_event"
                         name="tanggal_event"
                         class="form-control"
-                        value="<?= old('tanggal_event', date('Y-m-d\TH:i', strtotime((string) ($eventData['tanggal_event'] ?? '2026-12-20 06:00:00')))) ?>"
+                        value="<?= old('tanggal_event', $defaultTanggalEvent) ?>"
                         required
                     >
                 </div>
@@ -124,14 +137,14 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
                         id="batas_daftar"
                         name="batas_daftar"
                         class="form-control"
-                        value="<?= old('batas_daftar', date('Y-m-d\TH:i', strtotime((string) ($eventData['batas_daftar'] ?? '2026-12-15 23:59:00')))) ?>"
+                        value="<?= old('batas_daftar', $defaultBatasDaftar) ?>"
                         required
                     >
                 </div>
 
                 <div class="col-12">
                     <label for="deskripsi" class="form-label small fw-semibold">Deskripsi Event (Opsional)</label>
-                    <textarea id="deskripsi" name="deskripsi" rows="3" class="form-control"><?= old('deskripsi', $eventData['deskripsi'] ?? '') ?></textarea>
+                    <textarea id="deskripsi" name="deskripsi" rows="3" class="form-control" placeholder="Tuliskan deskripsi singkat event, rute, atau info pengambilan race pack..."><?= old('deskripsi', $eventData['deskripsi'] ?? '') ?></textarea>
                 </div>
 
                 <div class="col-12 col-md-8">
@@ -169,7 +182,13 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
         </form>
     </div>
 </div>
+<?php endif; ?>
 
+<?php if (! $isEdit): ?>
+    <div class="alert alert-light border lk-admin-card mb-0 small text-secondary">
+        Simpan <strong>Detail Event</strong> terlebih dahulu untuk menambahkan dan mengelola kategori lari.
+    </div>
+<?php else: ?>
 <!-- Card 2: Tambah / Edit Kategori -->
 <div class="card lk-admin-card mb-4 shadow-sm">
     <div class="card-body p-3 p-md-4">
@@ -279,6 +298,7 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 <!-- Modal Konfirmasi Hapus Kategori (Bootstrap 5.3) -->
 <div class="modal fade" id="modalAdminHapusKategori" tabindex="-1" aria-labelledby="modalAdminHapusKategoriLabel" aria-hidden="true">
