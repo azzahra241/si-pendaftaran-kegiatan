@@ -21,10 +21,13 @@ $eventData  = $event ?? [
 $eventId       = (int) ($eventData['id'] ?? 1);
 $formAction    = $isEdit ? site_url('admin/event/update/' . $eventId) : site_url('admin/event/simpan');
 $daftarStatus  = $daftarStatus ?? ['draft', 'dibuka', 'ditutup', 'selesai'];
-$kategoriList  = $kategori ?? [
-    ['id' => 1, 'nama' => '5KM', 'jarak_km' => 5, 'terisi' => 210, 'kuota' => 300, 'usia_min' => 12, 'bib_awal' => 1001],
-    ['id' => 2, 'nama' => '10KM', 'jarak_km' => 10, 'terisi' => 210, 'kuota' => 500, 'usia_min' => 17, 'bib_awal' => 2001],
-];
+if (isset($kategori) && is_array($kategori)) {
+    $kategoriList = $kategori;
+} elseif ($isEdit && $eventId > 0) {
+    $kategoriList = (new \App\Models\KategoriLariModel())->withSisaKuota($eventId);
+} else {
+    $kategoriList = [];
+}
 $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0), $kategoriList));
 ?>
 
@@ -235,34 +238,42 @@ $totalKuotaKat = array_sum(array_map(static fn ($k) => (int) ($k['kuota'] ?? 0),
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($kategoriList as $kat): ?>
-                        <?php
-                        $bibAwal  = (int) ($kat['bib_awal'] ?? 1001);
-                        $kuota    = (int) ($kat['kuota'] ?? 0);
-                        $terisi   = (int) ($kat['terisi'] ?? 0);
-                        $bibAkhir = $bibAwal + max(0, $kuota - 1);
-                        ?>
+                    <?php if ($kategoriList === []): ?>
                         <tr>
-                            <td class="ps-3 fw-bold"><?= esc($kat['nama']) ?></td>
-                            <td><?= esc((float) ($kat['jarak_km'] ?? 0)) ?> KM</td>
-                            <td class="fw-semibold"><?= esc($terisi) ?> / <?= esc($kuota) ?></td>
-                            <td><?= esc($kat['usia_min'] ?? 0) ?> thn</td>
-                            <td class="font-monospace fw-semibold text-primary"><?= esc($bibAwal) ?> &ndash; <?= esc($bibAkhir) ?></td>
-                            <td class="text-end pe-3">
-                                <a href="<?= site_url('admin/kategori/edit/' . ($kat['id'] ?? 1)) ?>" class="text-decoration-none fw-semibold small text-primary me-2">Edit</a>
-                                <button
-                                    type="button"
-                                    class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalAdminHapusKategori"
-                                    data-hapus-url="<?= esc(site_url('admin/kategori/hapus/' . ($kat['id'] ?? 1))) ?>"
-                                    data-kategori-nama="<?= esc($kat['nama']) ?>"
-                                >
-                                    Hapus
-                                </button>
+                            <td colspan="6" class="text-center text-secondary py-4">
+                                Belum ada kategori lari terdaftar untuk event ini.
                             </td>
                         </tr>
-                    <?php endforeach; ?>
+                    <?php else: ?>
+                        <?php foreach ($kategoriList as $kat): ?>
+                            <?php
+                            $bibAwal  = (int) ($kat['bib_awal'] ?? 1001);
+                            $kuota    = (int) ($kat['kuota'] ?? 0);
+                            $terisi   = (int) ($kat['terisi'] ?? 0);
+                            $bibAkhir = $bibAwal + max(0, $kuota - 1);
+                            ?>
+                            <tr>
+                                <td class="ps-3 fw-bold"><?= esc($kat['nama']) ?></td>
+                                <td><?= esc((float) ($kat['jarak_km'] ?? 0)) ?> KM</td>
+                                <td class="fw-semibold"><?= esc($terisi) ?> / <?= esc($kuota) ?></td>
+                                <td><?= esc($kat['usia_min'] ?? 0) ?> thn</td>
+                                <td class="font-monospace fw-semibold text-primary"><?= esc($bibAwal) ?> &ndash; <?= esc($bibAkhir) ?></td>
+                                <td class="text-end pe-3">
+                                    <a href="<?= site_url('admin/kategori/edit/' . ($kat['id'] ?? 1)) ?>" class="text-decoration-none fw-semibold small text-primary me-2">Edit</a>
+                                    <button
+                                        type="button"
+                                        class="btn btn-link btn-sm p-0 text-danger text-decoration-none fw-semibold"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalAdminHapusKategori"
+                                        data-hapus-url="<?= esc(site_url('admin/kategori/hapus/' . ($kat['id'] ?? 1))) ?>"
+                                        data-kategori-nama="<?= esc($kat['nama']) ?>"
+                                    >
+                                        Hapus
+                                    </button>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
                 </tbody>
             </table>
         </div>
