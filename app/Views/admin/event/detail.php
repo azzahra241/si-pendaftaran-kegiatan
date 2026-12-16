@@ -17,7 +17,6 @@ $katList    = $kategori ?? [];
 
     <div class="d-flex flex-wrap align-items-center gap-2">
         <a href="<?= site_url('admin/event/edit/' . ($eventData['id'] ?? 1)) ?>" class="btn btn-primary btn-sm fw-semibold">Edit Event</a>
-        <a href="<?= site_url('admin/event/' . ($eventData['id'] ?? 1) . '/kategori') ?>" class="btn btn-outline-secondary btn-sm fw-semibold">Kelola Kategori</a>
         <a href="<?= site_url('admin/event') ?>" class="btn btn-outline-secondary btn-sm">Kembali</a>
     </div>
 </div>
@@ -51,10 +50,7 @@ $katList    = $kategori ?? [];
 
 <div class="card lk-admin-card shadow-sm">
     <div class="card-body p-3 p-md-4">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h2 class="h6 fw-bold mb-0">Kategori Lari</h2>
-            <a href="<?= site_url('admin/event/' . ($eventData['id'] ?? 1) . '/kategori/tambah') ?>" class="btn btn-primary btn-sm">+ Tambah Kategori</a>
-        </div>
+        <h2 class="h6 fw-bold mb-3">Kategori Lari</h2>
 
         <div class="table-responsive border rounded-3">
             <table class="table table-hover mb-0 lk-admin-table">

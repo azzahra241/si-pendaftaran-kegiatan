@@ -89,7 +89,17 @@ $eventList  = $events ?? [];
                                 <div class="d-inline-flex gap-1">
                                     <a href="<?= site_url('admin/event/detail/' . $ev['id']) ?>" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.76rem;">Detail</a>
                                     <a href="<?= site_url('admin/event/edit/' . $ev['id']) ?>" class="btn btn-primary btn-sm py-1 px-2" style="font-size: 0.76rem;">Edit</a>
-                                    <a href="<?= site_url('admin/event/' . $ev['id'] . '/kategori') ?>" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size: 0.76rem;">Kategori</a>
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-danger btn-sm py-1 px-2"
+                                        style="font-size: 0.76rem;"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalAdminHapusEvent"
+                                        data-hapus-url="<?= esc(site_url('admin/event/hapus/' . $ev['id'])) ?>"
+                                        data-event-nama="<?= esc($ev['nama'] ?? 'Event ini') ?>"
+                                    >
+                                        Hapus
+                                    </button>
                                 </div>
                             </td>
                         </tr>
@@ -99,5 +109,50 @@ $eventList  = $events ?? [];
         </table>
     </div>
 </div>
+
+<!-- Modal Konfirmasi Hapus Event (Bootstrap 5.3) -->
+<div class="modal fade" id="modalAdminHapusEvent" tabindex="-1" aria-labelledby="modalAdminHapusEventLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-bottom">
+                <h2 class="modal-title h5 fw-bold" id="modalAdminHapusEventLabel">Konfirmasi Hapus Event</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-2">
+                    Anda akan menghapus event <strong id="modalAdminHapusEventNama">-</strong>.
+                </p>
+                <p class="small text-secondary mb-0">
+                    Event yang dihapus tidak akan tampil lagi di daftar event aktif.
+                </p>
+            </div>
+            <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Batal</button>
+                <form id="formAdminHapusEvent" method="post" action="">
+                    <?= csrf_field() ?>
+                    <button type="submit" class="btn btn-danger fw-semibold">Ya, Hapus Event</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var modalHapusEvent = document.getElementById('modalAdminHapusEvent');
+    var formHapusEvent = document.getElementById('formAdminHapusEvent');
+    var namaEventEl = document.getElementById('modalAdminHapusEventNama');
+    if (modalHapusEvent && formHapusEvent) {
+        modalHapusEvent.addEventListener('show.bs.modal', function (event) {
+            var btn = event.relatedTarget;
+            if (!btn) return;
+            formHapusEvent.setAttribute('action', btn.getAttribute('data-hapus-url') || '');
+            if (namaEventEl) {
+                namaEventEl.textContent = btn.getAttribute('data-event-nama') || 'event ini';
+            }
+        });
+    }
+});
+</script>
 
 <?= $this->endSection() ?>
