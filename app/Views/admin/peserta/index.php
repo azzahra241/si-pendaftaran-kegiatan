@@ -7,7 +7,7 @@ $activeMenu = 'peserta';
 $adminName  = $adminName ?? (session()->get('nama') ?? 'Az-Zahra');
 $filter     = $filter ?? ['cari' => '', 'kategori_id' => '', 'status' => '', 'jersey' => ''];
 
-$daftarPeserta = ! empty($peserta) ? $peserta : [
+$daftarPeserta = isset($peserta) ? $peserta : [
     ['id' => 1, 'no_bib' => '1001', 'peserta_nama' => 'Andi Wijaya', 'email' => 'andi.wijaya@gmail.com', 'no_hp' => '0812-8810-2201', 'kategori_nama' => '5KM', 'ukuran_jersey' => 'L', 'waktu_daftar' => '10 Des 2026', 'status' => 'terdaftar', 'perlu_wali' => false],
     ['id' => 2, 'no_bib' => '1002', 'peserta_nama' => 'Budi Santoso', 'email' => 'budi.santoso@smpn1.sch.id', 'no_hp' => '0813-1421-0987', 'kategori_nama' => '5KM', 'ukuran_jersey' => 'M', 'waktu_daftar' => '10 Des 2026', 'status' => 'terdaftar', 'perlu_wali' => true],
     ['id' => 3, 'no_bib' => '2001', 'peserta_nama' => 'Siti Rahmawati', 'email' => 'siti.rahma@mahasiswa.ac.id', 'no_hp' => '0856-9012-3344', 'kategori_nama' => '10KM', 'ukuran_jersey' => 'S', 'waktu_daftar' => '09 Des 2026', 'status' => 'hadir', 'perlu_wali' => false],
@@ -128,7 +128,14 @@ $daftarPeserta = ! empty($peserta) ? $peserta : [
                 </tr>
             </thead>
             <tbody>
-                <?php foreach ($daftarPeserta as $row): ?>
+                <?php if ($daftarPeserta === []): ?>
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-4">
+                            Belum ada peserta untuk filter yang dipilih.
+                        </td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach ($daftarPeserta as $row): ?>
                     <?php
                     $st        = strtolower((string) ($row['status'] ?? 'terdaftar'));
                     $perluWali = ! empty($row['perlu_wali']) || ! empty($row['nama_wali']);
@@ -187,24 +194,20 @@ $daftarPeserta = ! empty($peserta) ? $peserta : [
                             </div>
                         </td>
                     </tr>
-                <?php endforeach; ?>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>
 
     <div class="card-footer bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2 py-3 px-3">
-        <span class="text-secondary small">Menampilkan 1&ndash;<?= count($daftarPeserta) ?> dari <?= count($daftarPeserta) === 10 ? '420' : count($daftarPeserta) ?> peserta</span>
-        <nav aria-label="Navigasi halaman peserta">
-            <ul class="pagination pagination-sm mb-0">
-                <li class="page-item disabled"><span class="page-link">Prev</span></li>
-                <li class="page-item active"><span class="page-link">1</span></li>
-                <li class="page-item"><a class="page-link" href="#">2</a></li>
-                <li class="page-item"><a class="page-link" href="#">3</a></li>
-                <li class="page-item disabled"><span class="page-link">...</span></li>
-                <li class="page-item"><a class="page-link" href="#">42</a></li>
-                <li class="page-item"><a class="page-link" href="#">Next</a></li>
-            </ul>
-        </nav>
+        <span class="text-secondary small">
+            <?php if ($daftarPeserta === []): ?>
+                Menampilkan 0 peserta
+            <?php else: ?>
+                Menampilkan 1&ndash;<?= count($daftarPeserta) ?> dari <?= count($daftarPeserta) ?> peserta
+            <?php endif; ?>
+        </span>
     </div>
 </div>
 
