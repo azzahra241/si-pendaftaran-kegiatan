@@ -30,13 +30,13 @@ services:
     restart: unless-stopped
     environment:
       CI_ENVIRONMENT: production
-      app.baseURL: ${APP_BASE_URL}
-      database.default.hostname: db
-      database.default.database: ${DB_DATABASE}
-      database.default.username: ${DB_USERNAME}
-      database.default.password: ${DB_PASSWORD}
-      database.default.DBDriver: MySQLi
-      database.default.port: 3306
+      app_baseURL: ${APP_BASE_URL}
+      database_default_hostname: db
+      database_default_database: ${DB_DATABASE}
+      database_default_username: ${DB_USERNAME}
+      database_default_password: ${DB_PASSWORD}
+      database_default_DBDriver: MySQLi
+      database_default_port: 3306
     volumes:
       - poster_uploads:/var/www/html/public/uploads
     depends_on:
