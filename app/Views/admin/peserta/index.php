@@ -5,7 +5,11 @@
 <?php
 $activeMenu = 'peserta';
 $adminName  = $adminName ?? (session()->get('nama') ?? 'Az-Zahra');
-$filter     = $filter ?? ['cari' => '', 'kategori_id' => '', 'status' => '', 'jersey' => ''];
+$filter         = $filter ?? ['cari' => '', 'kategori_id' => '', 'status' => '', 'jersey' => ''];
+$selectedJersey = strtoupper(trim((string) ($_GET['jersey'] ?? ($filter['jersey'] ?? ''))));
+if (! in_array($selectedJersey, ['S', 'M', 'L', 'XL', 'XXL'], true)) {
+    $selectedJersey = '';
+}
 
 $daftarPeserta = isset($peserta) ? $peserta : [
     ['id' => 1, 'no_bib' => '1001', 'peserta_nama' => 'Andi Wijaya', 'email' => 'andi.wijaya@gmail.com', 'no_hp' => '0812-8810-2201', 'kategori_nama' => '5KM', 'ukuran_jersey' => 'L', 'waktu_daftar' => '10 Des 2026', 'status' => 'terdaftar', 'perlu_wali' => false],
@@ -19,6 +23,13 @@ $daftarPeserta = isset($peserta) ? $peserta : [
     ['id' => 9, 'no_bib' => '2004', 'peserta_nama' => 'Bagas Pratama', 'email' => 'bagas.p@kantor.co.id', 'no_hp' => '0815-9982-1450', 'kategori_nama' => '10KM', 'ukuran_jersey' => 'L', 'waktu_daftar' => '06 Des 2026', 'status' => 'hadir', 'perlu_wali' => false],
     ['id' => 10, 'no_bib' => '1006', 'peserta_nama' => 'Tari Kusuma', 'email' => 'tari.kusuma@gmail.com', 'no_hp' => '0812-3008-1182', 'kategori_nama' => '5KM', 'ukuran_jersey' => 'M', 'waktu_daftar' => '06 Des 2026', 'status' => 'terdaftar', 'perlu_wali' => false],
 ];
+
+if ($selectedJersey !== '') {
+    $daftarPeserta = array_values(array_filter(
+        $daftarPeserta,
+        static fn ($r): bool => strtoupper((string) ($r['ukuran_jersey'] ?? '')) === $selectedJersey
+    ));
+}
 ?>
 
 <!-- Top Header -->
@@ -102,7 +113,7 @@ $daftarPeserta = isset($peserta) ? $peserta : [
                     <select id="jersey" name="jersey" class="form-select form-select-sm">
                         <option value="">Semua Ukuran</option>
                         <?php foreach (['S', 'M', 'L', 'XL', 'XXL'] as $sz): ?>
-                            <option value="<?= $sz ?>"><?= $sz ?></option>
+                            <option value="<?= $sz ?>" <?= $selectedJersey === $sz ? 'selected' : '' ?>><?= $sz ?></option>
                         <?php endforeach; ?>
                     </select>
                     <button type="submit" class="btn btn-primary btn-sm fw-semibold px-3">Filter</button>
